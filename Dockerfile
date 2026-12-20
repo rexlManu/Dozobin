@@ -1,6 +1,7 @@
 # syntax=docker/dockerfile:1.7
 
-FROM php:8.5.13-fpm-bookworm AS php-base
+FROM nginx:1.31.11-trixie AS nginx-runtime
+FROM php:8.5.14-fpm-trixie AS php-base
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
@@ -42,7 +43,7 @@ RUN composer install \
     --prefer-dist \
     --classmap-authoritative
 
-FROM node:24-bookworm-slim AS node-runtime
+FROM node:24.24.0-bookworm-slim AS node-runtime
 
 FROM php-base AS frontend
 
@@ -74,11 +75,15 @@ LABEL org.opencontainers.image.title="Dōzobin" \
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
         curl \
-        nginx \
+        libpcre2-8-0 \
         supervisor \
         util-linux \
     && rm -rf /var/lib/apt/lists/* \
-    && rm -f /etc/nginx/sites-enabled/default
+    && mkdir -p /var/cache/nginx /var/log/nginx
+
+COPY --from=nginx-runtime /usr/sbin/nginx /usr/sbin/nginx
+COPY --from=nginx-runtime /etc/nginx/ /etc/nginx/
+RUN nginx -v
 
 WORKDIR /var/www/html
 COPY --from=vendor /var/www/html /var/www/html
