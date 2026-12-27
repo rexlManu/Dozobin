@@ -1,4 +1,3 @@
-import { router } from '@inertiajs/react';
 import { DownloadSimple, LockKey } from '@phosphor-icons/react';
 import { useState } from 'react';
 import { AppProviders } from '@/components/app-providers';
@@ -17,7 +16,6 @@ import {
 } from '@/components/ui/tooltip';
 import { Unavailable } from '@/components/unavailable';
 import { useNow } from '@/hooks/use-now';
-import { requestJson } from '@/lib/api';
 import { LANGUAGES } from '@/lib/detect';
 import { downloadText } from '@/lib/download';
 import { formatBytes, formatDateTime, shareUrl } from '@/lib/format';
@@ -64,19 +62,7 @@ function PasteViewRoute({
                 <PasswordGate
                     kind="paste"
                     expiresAt={share.expiresAt}
-                    onUnlock={async (password) => {
-                        try {
-                            await requestJson(`/shares/${share.id}/unlock`, {
-                                method: 'POST',
-                                body: JSON.stringify({ password }),
-                            });
-                            router.reload({ only: ['share', 'unlocked'] });
-
-                            return true;
-                        } catch {
-                            return false;
-                        }
-                    }}
+                    shareId={share.id}
                 />
             </AppShell>
         );
