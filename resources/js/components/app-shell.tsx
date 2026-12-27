@@ -139,7 +139,8 @@ function AccountMenu() {
 }
 
 /**
- * Sits in flow rather than fixed, so it works on canvas routes too. Quiet on
+ * One line of a fixed height (`--banner` on the page frame), because pages that
+ * fill the window subtract it. Quiet on
  * purpose: it is on screen everywhere at once, and the accent belongs to the
  * one act a page is for.
  */
@@ -153,16 +154,16 @@ function ImpersonationBanner() {
 
     return (
         <div className="relative z-40 shrink-0 bg-sunken">
-            <div className="rail flex flex-wrap items-center gap-x-3 gap-y-1.5 py-2">
+            <div className="rail flex h-(--banner) items-center gap-3">
                 <Eye
                     weight="fill"
                     className="size-4 shrink-0 text-muted-foreground"
                 />
-                <p className="text-[13px]">
+                <p className="truncate text-[13px]">
                     Viewing as{' '}
                     <span className="font-medium">{viewing.name}</span>
                 </p>
-                <p className="text-[12px] text-muted-foreground">
+                <p className="truncate text-[12px] text-muted-foreground max-sm:hidden">
                     actions are applied as this account
                 </p>
                 <Button
@@ -198,7 +199,8 @@ export function AppShell({
     /** The page title block, above the body. */
     head?: React.ReactNode;
 }) {
-    const account = usePage<SharedPageProps>().props.auth.user;
+    const { user: account, impersonator } =
+        usePage<SharedPageProps>().props.auth;
     const role = account?.role ?? 'guest';
     const { pathname } = useLocation();
     const items = navItems(role);
@@ -206,7 +208,12 @@ export function AppShell({
     const scrolled = useScrolled();
 
     return (
-        <div className="relative isolate flex min-h-[100dvh] flex-col">
+        <div
+            className={cn(
+                'relative isolate flex min-h-[100dvh] flex-col',
+                account && impersonator ? '[--banner:3rem]' : '[--banner:0rem]',
+            )}
+        >
             {scene && <NightSky />}
 
             <header

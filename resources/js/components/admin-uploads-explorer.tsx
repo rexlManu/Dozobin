@@ -564,11 +564,20 @@ export function AdminUploadsExplorer({
                                     />
                                     <span>{formatBytes(shareSize(share))}</span>
                                     {/* The line has no room for a scan that went fine. */}
-                                    {scan && SCAN_TONE[scan] && (
-                                        <span className="font-bold">
-                                            {SCAN_LABEL[scan]}
-                                        </span>
-                                    )}
+                                    {share.kind === 'file' &&
+                                        scan !== 'clean' && (
+                                            <span
+                                                className={
+                                                    scan && SCAN_TONE[scan]
+                                                        ? 'font-bold'
+                                                        : undefined
+                                                }
+                                            >
+                                                {scan
+                                                    ? SCAN_LABEL[scan]
+                                                    : 'Not scanned'}
+                                            </span>
+                                        )}
                                     {!scoped &&
                                         (share.ownerId && owner ? (
                                             <Link

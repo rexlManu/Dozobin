@@ -5,7 +5,8 @@ import { cn } from '@/lib/utils';
 
 /**
  * Prose styling is written out rather than pulled from a typography plugin so
- * the rendered Markdown sits on the same scale as the rest of the app.
+ * the rendered Markdown sits on the same scale as the rest of the app. Headings
+ * move down one level, because the page around the text already has its h1.
  */
 export function MarkdownView({
     body,
@@ -19,9 +20,9 @@ export function MarkdownView({
             className={cn(
                 'max-w-[70ch] text-[15px] leading-[1.7] text-foreground',
                 '[&>*+*]:mt-4',
-                '[&_h1]:mt-8 [&_h1]:text-[24px] [&_h1]:leading-tight [&_h1]:font-bold [&>:first-child]:mt-0',
-                '[&_h2]:mt-8 [&_h2]:text-[18px] [&_h2]:font-bold',
-                '[&_h3]:mt-6 [&_h3]:text-[15px] [&_h3]:font-bold',
+                '[&_h2]:mt-8 [&_h2]:text-[24px] [&_h2]:leading-tight [&_h2]:font-bold [&>:first-child]:mt-0',
+                '[&_h3]:mt-8 [&_h3]:text-[18px] [&_h3]:font-bold',
+                '[&_h4]:mt-6 [&_h4]:text-[15px] [&_h4]:font-bold',
                 '[&_p]:text-foreground/90',
                 '[&_a]:underline [&_a]:decoration-border-strong [&_a]:underline-offset-4 hover:[&_a]:decoration-foreground',
                 '[&_li]:mt-1.5 [&_li]:text-foreground/90 [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5',
@@ -37,6 +38,11 @@ export function MarkdownView({
             <Markdown
                 remarkPlugins={[remarkGfm]}
                 components={{
+                    h1: ({ children }) => <h2>{children}</h2>,
+                    h2: ({ children }) => <h3>{children}</h3>,
+                    h3: ({ children }) => <h4>{children}</h4>,
+                    h4: ({ children }) => <h5>{children}</h5>,
+                    h5: ({ children }) => <h6>{children}</h6>,
                     code({ className: codeClass, children, ...props }) {
                         const match = /language-(\w+)/.exec(codeClass ?? '');
                         const text = String(children).replace(/\n$/, '');

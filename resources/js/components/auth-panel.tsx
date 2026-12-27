@@ -21,7 +21,7 @@ export function AuthPanel({
     return (
         <div className="relative isolate flex min-h-[100dvh] flex-col">
             <NightSky />
-            <div className="mx-auto flex w-full max-w-[25rem] flex-1 flex-col justify-center px-4 py-10">
+            <main className="mx-auto flex w-full max-w-[25rem] flex-1 flex-col justify-center px-4 py-10">
                 <Link
                     to="/"
                     aria-label="Dōzobin home"
@@ -41,7 +41,7 @@ export function AuthPanel({
                 <div className="mt-5 text-center text-[14px] text-muted-foreground">
                     {footer}
                 </div>
-            </div>
+            </main>
             <NightCity />
         </div>
     );

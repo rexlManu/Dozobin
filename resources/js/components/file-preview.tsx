@@ -96,14 +96,7 @@ export function FilePreview({
     }
 
     if (kind === 'audio') {
-        // Chrome only has a white player, so it is inverted for the dark panel.
-        return (
-            <audio
-                src={src}
-                controls
-                className="w-full [&::-webkit-media-controls-enclosure]:invert-[0.88]"
-            />
-        );
+        return <audio src={src} controls className="w-full" />;
     }
 
     if (kind === 'pdf') {

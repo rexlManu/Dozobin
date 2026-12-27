@@ -66,7 +66,7 @@ type Sort = 'created' | 'size' | 'expires';
   the columns would drift out from under their labels.
 */
 const LIST_GRID =
-    'grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 px-3.5 md:grid-cols-[auto_minmax(0,1fr)_5rem_7.5rem_9.5rem_4.25rem] md:gap-x-4 md:px-4';
+    'grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 px-3.5 md:grid-cols-[auto_minmax(0,1fr)_5rem_9.5rem_4.25rem] lg:grid-cols-[auto_minmax(0,1fr)_5rem_7.5rem_9.5rem_4.25rem] md:gap-x-4 md:px-4';
 
 function Row({
     share,
@@ -124,7 +124,7 @@ function Row({
             <span className="text-[14px] tabular-nums max-md:hidden">
                 {size}
             </span>
-            <span className="text-[14px] text-muted-foreground max-md:hidden">
+            <span className="text-[14px] text-muted-foreground max-lg:hidden">
                 {relativeTime(share.createdAt, now)}
             </span>
             <ShareStatus
@@ -465,7 +465,7 @@ function LibraryRoute({ shares }: { shares: Share[] }) {
                                 <span className="max-md:hidden">Name</span>
                                 <span className="md:hidden">{count}</span>
                                 <span className="max-md:hidden">Size</span>
-                                <span className="max-md:hidden">Sent</span>
+                                <span className="max-lg:hidden">Sent</span>
                                 <span className="max-md:hidden">Expires</span>
                             </div>
                         )}

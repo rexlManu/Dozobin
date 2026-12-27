@@ -295,10 +295,11 @@ function TransferSessionRoute({
             {/*
               One panel that ends just above the window edge (or the phone's
               bottom nav), so the compose bar is always in reach. The fixed
-              numbers are the header, the title block and that nav.
+              numbers are the header, the title block and that nav;
+              `--banner` is the impersonation line in AppShell.
             */}
             <div className="rail">
-                <div className="flex h-[calc(100dvh-15.25rem-env(safe-area-inset-bottom))] min-h-[27rem] flex-col overflow-hidden rounded-xl border border-border bg-card md:grid md:h-[calc(100dvh-11.25rem)] md:grid-cols-[18rem_minmax(0,1fr)] md:grid-rows-[minmax(0,1fr)]">
+                <div className="flex h-[calc(100dvh-15.25rem-var(--banner)-env(safe-area-inset-bottom))] min-h-[23rem] flex-col overflow-hidden rounded-xl border border-border bg-card md:grid md:h-[calc(100dvh-11.25rem-var(--banner))] md:grid-cols-[18rem_minmax(0,1fr)] md:grid-rows-[minmax(0,1fr)]">
                     <DevicePanel
                         participants={participants}
                         colorOf={colorOf}
@@ -353,7 +354,11 @@ function TransferSessionRoute({
                             })}
                             {items.length === 0 && sending === 0 && (
                                 <li className="m-auto grid justify-items-center gap-2 px-6 py-4 text-center text-muted-foreground">
-                                    <Dozo size={64} mood="calm" />
+                                    <Dozo
+                                        size={64}
+                                        mood="calm"
+                                        className="max-md:hidden"
+                                    />
                                     <p className="max-w-[34ch] text-balance">
                                         Write something or attach a file. It
                                         shows up on every device in this

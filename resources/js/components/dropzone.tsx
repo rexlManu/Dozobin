@@ -115,6 +115,7 @@ export function DropZone({
                 multiple
                 className="sr-only"
                 tabIndex={-1}
+                aria-label="Choose files"
                 onChange={(event) => {
                     const files = Array.from(event.target.files ?? []);
 

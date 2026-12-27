@@ -111,7 +111,7 @@ export function CodeBlock({
             {showNumbers && (
                 <div
                     aria-hidden
-                    className="shrink-0 bg-sunken/60 px-3 py-4 text-right font-mono text-[12px] text-muted-foreground/70 select-none"
+                    className="shrink-0 bg-sunken/60 px-3 py-4 text-right font-mono text-[12px] text-muted-foreground select-none"
                 >
                     {lines.map((_, index) => (
                         <div key={index}>{index + 1}</div>

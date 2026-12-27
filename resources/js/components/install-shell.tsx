@@ -68,7 +68,7 @@ export function InstallShell({
     return (
         <div className="relative isolate flex min-h-[100dvh] flex-col">
             <NightSky />
-            <div className="mx-auto w-full max-w-[44rem] flex-1 px-4 py-8 sm:py-12">
+            <main className="mx-auto w-full max-w-[44rem] flex-1 px-4 py-8 sm:py-12">
                 <div className="mb-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
                     <Wordmark />
                     <Steps current={step} />
@@ -83,7 +83,7 @@ export function InstallShell({
                     </p>
                     <div className="mt-6 flex flex-col gap-6">{children}</div>
                 </section>
-            </div>
+            </main>
             <NightCity />
         </div>
     );
