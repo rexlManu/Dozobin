@@ -5,10 +5,6 @@ import react from '@vitejs/plugin-react';
 import laravel from 'laravel-vite-plugin';
 import { defineConfig } from 'vite';
 
-const ddevPrimaryUrl = process.env.DDEV_PRIMARY_URL_WITHOUT_PORT;
-const ddevHostname = process.env.DDEV_HOSTNAME;
-const isDdev = ddevPrimaryUrl !== undefined && ddevHostname !== undefined;
-
 export default defineConfig(({ command }) => ({
     plugins: [
         laravel({
@@ -24,23 +20,7 @@ export default defineConfig(({ command }) => ({
         tailwindcss(),
         wayfinder({
             formVariants: true,
-            command: command === 'serve' && !isDdev ? 'lerd php artisan wayfinder:generate' : undefined,
+            command: command === 'serve' ? 'lerd php artisan wayfinder:generate' : undefined,
         }),
     ],
-    ...(isDdev && {
-        server: {
-            host: '0.0.0.0',
-            port: 5173,
-            strictPort: true,
-            origin: `${ddevPrimaryUrl}:5173`,
-            cors: {
-                origin: ddevPrimaryUrl,
-            },
-            hmr: {
-                host: ddevHostname,
-                protocol: 'wss',
-                clientPort: 5173,
-            },
-        },
-    }),
 }));
