@@ -78,10 +78,10 @@ function AddDevice({ code, joinUrl }: { code: string; joinUrl: string }) {
     return (
         <section
             aria-label="Add a device"
-            className="grid gap-3 rounded-[22px] bg-sunken p-3"
+            className="grid gap-3 rounded-xl bg-sunken p-3"
         >
             <div className="flex items-center gap-3.5">
-                <span className="grid size-[104px] shrink-0 place-items-center rounded-[16px] bg-white">
+                <span className="grid size-[104px] shrink-0 place-items-center rounded-lg bg-white">
                     {joinUrl.startsWith('http') && (
                         <QRCodeSVG
                             value={joinUrl}
@@ -144,7 +144,7 @@ function Party({
     const remaining = Math.max(0, expiresAt - now);
 
     return (
-        <aside className="flex min-h-0 scrollbar-slim flex-col gap-3.5 overflow-auto rounded-[28px] border-[1.5px] border-border bg-card pt-3 pb-4">
+        <aside className="flex min-h-0 scrollbar-slim flex-col gap-3.5 overflow-auto rounded-xl border border-border bg-card pt-3 pb-4">
             <ul
                 className="grid gap-1.5 px-3"
                 aria-label="Devices in this session"
@@ -156,7 +156,7 @@ function Party({
                         <li
                             key={participant.id}
                             className={cn(
-                                'flex items-center gap-2.5 rounded-[20px] bg-sunken py-1.5 pr-3 pl-1.5',
+                                'flex items-center gap-2.5 rounded-lg bg-sunken py-1.5 pr-3 pl-1.5',
                                 !on && 'opacity-55',
                             )}
                         >
@@ -256,13 +256,13 @@ function ItemPreview({
                     <img
                         src={src}
                         alt={item.name}
-                        className="max-h-[70vh] w-full rounded-[18px] object-contain"
+                        className="max-h-[70vh] w-full rounded-lg object-contain"
                     />
                 ) : src && item?.mime === 'application/pdf' ? (
                     <iframe
                         src={src}
                         title={item.name}
-                        className="h-[70vh] w-full rounded-[18px] bg-white"
+                        className="h-[70vh] w-full rounded-lg bg-white"
                     />
                 ) : null}
             </DialogContent>
@@ -321,14 +321,14 @@ function ItemLine({
             data-item={item.id}
         >
             <span
-                className="relative z-10 -mb-[11px] ml-4 rounded-[10px] px-3 py-0.5 text-[13px] font-bold text-night shadow-[0_0_0_3px_#000]"
+                className="relative z-10 -mb-[11px] ml-4 rounded-md px-3 py-0.5 text-[13px] font-bold text-night shadow-[0_0_0_3px_#000]"
                 style={{ backgroundColor: color }}
             >
                 {mine ? 'You' : sender}
             </span>
             <div
                 className={cn(
-                    'grid max-w-full min-w-0 gap-2.5 rounded-[22px] border-[1.5px] px-4 pt-[18px] pb-2.5',
+                    'grid max-w-full min-w-0 gap-2.5 rounded-xl border px-4 pt-[18px] pb-2.5',
                     mine
                         ? 'border-[#3a2846] bg-[#1b1226]'
                         : 'border-border bg-card',
@@ -344,13 +344,13 @@ function ItemLine({
                         <button
                             type="button"
                             onClick={onPreview}
-                            className="block rounded-[16px]"
+                            className="block rounded-lg"
                             aria-label={`Show ${item.name} larger`}
                         >
                             <img
                                 src={src}
                                 alt={item.name}
-                                className="block max-h-[300px] w-full max-w-[300px] rounded-[16px] object-cover"
+                                className="block max-h-[300px] w-full max-w-[300px] rounded-lg object-cover"
                             />
                         </button>
                         <p className="font-bold [overflow-wrap:anywhere]">
@@ -362,7 +362,7 @@ function ItemLine({
                     </>
                 ) : (
                     <p className="flex items-center gap-3">
-                        <span className="grid size-11 shrink-0 place-items-center rounded-[16px_18px_14px_20px] bg-lavender text-night">
+                        <span className="grid size-11 shrink-0 place-items-center rounded-md bg-lavender text-night">
                             <FileGlyph
                                 mime={item.mime}
                                 filename={item.name}
@@ -440,7 +440,7 @@ function Compose({
     return (
         <div className="mt-3 grid shrink-0 gap-1.5">
             <form
-                className="flex items-end gap-1.5 rounded-[24px] border-[1.5px] border-border bg-card p-1.5 transition-colors focus-within:border-lavender/70"
+                className="flex items-end gap-1.5 rounded-xl border border-border bg-card p-1.5 transition-colors focus-within:border-lavender/70"
                 onSubmit={(event) => {
                     event.preventDefault();
                     void submit();
@@ -451,7 +451,7 @@ function Compose({
                     variant="ghost"
                     size="icon"
                     aria-label="Attach files"
-                    className="rounded-[18px]"
+                    className="rounded-lg"
                     onClick={onAttach}
                 >
                     <Paperclip className="size-5" />
@@ -470,11 +470,7 @@ function Compose({
                     aria-label="New Transfer Item"
                     className="field-sizing-content max-h-40 min-h-10 min-w-0 flex-1 resize-none bg-transparent px-1 py-2 text-[16px] leading-6 outline-none placeholder:text-muted-foreground"
                 />
-                <Button
-                    type="submit"
-                    disabled={empty}
-                    className="rounded-[18px]"
-                >
+                <Button type="submit" disabled={empty} className="rounded-lg">
                     <PaperPlaneTilt weight="fill" /> Send
                 </Button>
             </form>
@@ -758,7 +754,7 @@ function TransferSessionRoute({
                     className="flex min-h-[60dvh] min-w-0 flex-col lg:min-h-0"
                 >
                     {status !== 'live' && realtime !== null && (
-                        <p className="flex shrink-0 items-center gap-2.5 rounded-[18px] bg-sunken px-3 py-2 font-bold text-lamp">
+                        <p className="flex shrink-0 items-center gap-2.5 rounded-lg bg-sunken px-3 py-2 font-bold text-lamp">
                             <Dozo size={34} mood="sleep" />
                             Reconnecting. The page still updates every few
                             seconds.

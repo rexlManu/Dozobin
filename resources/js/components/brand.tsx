@@ -5,8 +5,8 @@ import { cn } from '@/lib/utils';
 export function Wordmark({ className }: { className?: string }) {
     return (
         <span className={cn('flex items-center gap-2', className)}>
-            <Dozo size={32} mood="happy" />
-            <span className="text-[19px] font-bold tracking-[0.01em]">
+            <Dozo size={28} mood="happy" />
+            <span className="text-[17px] font-bold tracking-[0.01em]">
                 Dōzobin
             </span>
         </span>

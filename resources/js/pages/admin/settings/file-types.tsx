@@ -26,7 +26,7 @@ function FileTypesContent() {
                 <div
                     role="group"
                     aria-label="How the list works"
-                    className="inline-flex gap-1 justify-self-start rounded-[16px] bg-sunken p-1"
+                    className="inline-flex gap-1 justify-self-start rounded-lg bg-sunken p-1"
                 >
                     {MODES.map(([value, label]) => (
                         <button
@@ -35,7 +35,7 @@ function FileTypesContent() {
                             aria-pressed={draft.fileTypeMode === value}
                             onClick={() => setDraft({ fileTypeMode: value })}
                             className={cn(
-                                'rounded-[12px] px-4 py-2 font-bold transition-colors',
+                                'rounded-md px-4 py-2 font-bold transition-colors',
                                 draft.fileTypeMode === value
                                     ? 'bg-lavender text-night'
                                     : 'text-muted-foreground hover:text-foreground',
@@ -57,13 +57,13 @@ function FileTypesContent() {
                     {draft.fileTypeList.map((ext) => (
                         <span
                             key={ext}
-                            className="inline-flex items-center gap-1 rounded-[13px] bg-sunken py-1 pr-1 pl-3 font-mono text-[14px]"
+                            className="inline-flex items-center gap-1 rounded-md bg-sunken py-1 pr-1 pl-3 font-mono text-[14px]"
                         >
                             .{ext}
                             <button
                                 type="button"
                                 aria-label={`Remove .${ext}`}
-                                className="grid size-6 place-items-center rounded-[9px] text-muted-foreground transition-colors hover:bg-destructive-soft hover:text-destructive"
+                                className="grid size-6 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-destructive-soft hover:text-destructive"
                                 onClick={() =>
                                     setDraft({
                                         fileTypeList: draft.fileTypeList.filter(

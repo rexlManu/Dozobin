@@ -3,7 +3,8 @@ import { cn } from '@/lib/utils';
 /**
  * The Long night sky, fixed to the window behind the whole page. It is a
  * still image (`.night-sky` in app.css), so it costs no work after loading.
- * Put it first inside a `relative isolate` page frame.
+ * Only for pages where somebody arrives (see `AppShell scene`). Put it first
+ * inside a `relative isolate` page frame.
  */
 export function NightSky() {
     return (
@@ -15,14 +16,14 @@ export function NightSky() {
 }
 
 /**
- * The city that ends every page, 220px on a phone and 260px from `sm`. Put
+ * The city that ends every page with a sky. Put
  * it last in the page frame, in flow, so content never covers it.
  */
 export function NightCity() {
     return (
         <div
             aria-hidden
-            className="night-city pointer-events-none h-[220px] shrink-0 sm:h-[260px]"
+            className="night-city pointer-events-none h-[130px] shrink-0 sm:h-[180px]"
         />
     );
 }

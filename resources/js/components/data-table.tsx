@@ -27,10 +27,8 @@ declare module '@tanstack/react-table' {
 /**
  * Chrome only. Each route owns its own `useReactTable` call next to its columns,
  * because the columns are where the domain lives; what repeats between tables is
- * the soft row frame, the sortable head, the selection bar and the pager.
- *
- * Rows are separate panels (`border-separate` with a row gap), so a desktop
- * table reads like the upload rows on the Send page while staying a real table.
+ * the panel, the sortable head, the selection bar and the pager. The rows share
+ * one panel and are split by hairlines, on a phone as well.
  */
 export function DataTable<T>({
     table,
@@ -71,7 +69,9 @@ export function DataTable<T>({
 
     const selectionActions = (
         <>
-            <span className="font-bold text-lavender">{selected} selected</span>
+            <span className="font-bold text-foreground">
+                {selected} selected
+            </span>
             <div className="ml-auto flex items-center gap-2">
                 <Button
                     variant="ghost"
@@ -92,7 +92,10 @@ export function DataTable<T>({
     const strip = (
         <div
             className={cn(
-                'flex min-h-11 flex-wrap items-center gap-3 rounded-[18px] px-3.5 py-1.5',
+                'flex min-h-11 flex-wrap items-center gap-3 px-3.5 py-1.5',
+                grid
+                    ? 'rounded-lg border border-border bg-card'
+                    : 'border-b border-border',
                 selecting && 'bg-lavender-soft',
             )}
         >
@@ -120,8 +123,8 @@ export function DataTable<T>({
             {toolbar}
 
             {rows.length === 0 ? (
-                <div className="grid justify-items-center gap-1.5 rounded-[28px] border-[1.5px] border-border bg-card px-6 py-10 text-center">
-                    <Dozo size={72} mood="sleep" className="mb-2" />
+                <div className="grid justify-items-center gap-1.5 rounded-xl border border-border bg-card px-6 py-12 text-center">
+                    <Dozo size={64} mood="sleep" className="mb-2" />
                     {empty}
                 </div>
             ) : grid ? (
@@ -133,20 +136,19 @@ export function DataTable<T>({
                 <>
                     {/*
                       A phone cannot read a nine-column table. Below `md` the same
-                      rows redraw as soft rows: same instance, filters and page.
+                      rows redraw as two-line rows: same instance, filters and page.
                     */}
                     {card && (
-                        <div className="flex flex-col gap-2 md:hidden">
+                        <div className="overflow-hidden rounded-xl border border-border bg-card md:hidden">
                             {strip}
-                            <ul className="flex flex-col gap-2">
+                            <ul className="divide-y divide-border">
                                 {rows.map((row) => (
                                     <li
                                         key={row.id}
                                         className={cn(
-                                            'rounded-[20px] px-3.5 py-3 transition-colors',
-                                            row.getIsSelected()
-                                                ? 'bg-accent'
-                                                : 'bg-card',
+                                            'px-3.5 py-3 transition-colors',
+                                            row.getIsSelected() &&
+                                                'bg-lavender-soft',
                                         )}
                                     >
                                         {card(row)}
@@ -157,11 +159,11 @@ export function DataTable<T>({
                     )}
                     <div
                         className={cn(
-                            'scrollbar-slim overflow-x-auto',
+                            'scrollbar-slim overflow-x-auto rounded-xl border border-border bg-card',
                             card && 'hidden md:block',
                         )}
                     >
-                        <table className="w-full border-separate border-spacing-y-1.5 text-left">
+                        <table className="w-full border-collapse text-left">
                             <thead>
                                 {selecting ? (
                                     <tr>
@@ -170,7 +172,7 @@ export function DataTable<T>({
                                                 table.getVisibleLeafColumns()
                                                     .length
                                             }
-                                            className="rounded-[18px] bg-lavender-soft px-3.5 py-1.5 font-medium"
+                                            className="border-b border-border bg-lavender-soft px-4 py-1 font-medium"
                                         >
                                             <div className="flex min-h-8 flex-wrap items-center gap-3">
                                                 {selectionActions}
@@ -191,7 +193,7 @@ export function DataTable<T>({
                                                         key={header.id}
                                                         scope="col"
                                                         className={cn(
-                                                            'label-meta px-3 py-1.5 whitespace-nowrap first:pl-3.5',
+                                                            'label-meta h-10 border-b border-border px-3 whitespace-nowrap first:pl-4 last:pr-4',
                                                             header.column
                                                                 .columnDef.meta
                                                                 ?.className,
@@ -257,7 +259,7 @@ export function DataTable<T>({
                                             <td
                                                 key={cell.id}
                                                 className={cn(
-                                                    'bg-card px-3 py-2.5 align-middle transition-colors group-hover:bg-sunken group-data-[state=selected]:bg-accent first:rounded-l-[18px] first:pl-3.5 last:rounded-r-[18px]',
+                                                    'border-b border-border px-3 py-2.5 align-middle transition-colors group-last:border-b-0 group-hover:bg-sunken/60 group-data-[state=selected]:bg-lavender-soft first:pl-4 last:pr-4',
                                                     cell.column.columnDef.meta
                                                         ?.className,
                                                 )}

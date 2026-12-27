@@ -153,7 +153,7 @@ function SecurityContent() {
                 description="Browsers that are signed in to this account."
             >
                 {account.sessions.length === 0 ? (
-                    <p className="rounded-[20px] bg-sunken px-4 py-3 text-muted-foreground">
+                    <p className="rounded-lg bg-sunken px-4 py-3 text-muted-foreground">
                         No login sessions to show.
                     </p>
                 ) : (
@@ -161,13 +161,13 @@ function SecurityContent() {
                         {account.sessions.map((session) => (
                             <li
                                 key={session.id}
-                                className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-[20px] bg-sunken py-3 pr-3 pl-4"
+                                className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg bg-sunken py-3 pr-3 pl-4"
                             >
                                 <div className="min-w-0 flex-1">
                                     <p className="flex flex-wrap items-center gap-x-2 gap-y-1 font-bold">
                                         {session.device}
                                         {session.current && (
-                                            <span className="rounded-[10px] bg-primary-soft px-2 py-0.5 text-[13px] font-bold text-primary">
+                                            <span className="rounded-md bg-primary-soft px-2 py-0.5 text-[13px] font-bold text-primary">
                                                 This device
                                             </span>
                                         )}

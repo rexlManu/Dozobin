@@ -84,7 +84,7 @@ function TypeFilter({
 }) {
     const chip = (on: boolean, muted = false) =>
         cn(
-            'inline-flex items-center gap-1.5 rounded-[13px] border-[1.5px] px-3 py-1.5 text-[14px] font-bold transition-colors',
+            'inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-[14px] font-bold transition-colors',
             on
                 ? 'border-lamp bg-lamp text-warn-foreground'
                 : 'border-border text-muted-foreground hover:border-border-strong hover:text-foreground',
@@ -156,7 +156,7 @@ function Row({
         <li
             className={cn(
                 LIST_GRID,
-                'rounded-[18px] py-2.5 transition-colors',
+                'rounded-lg py-2.5 transition-colors',
                 selected ? 'bg-accent' : 'bg-card hover:bg-sunken',
             )}
         >
@@ -170,7 +170,7 @@ function Row({
                 <div className="flex items-center gap-3">
                     <span
                         className={cn(
-                            'grid size-9 shrink-0 place-items-center overflow-hidden rounded-[12px_13px_11px_14px]',
+                            'grid size-9 shrink-0 place-items-center overflow-hidden rounded-md',
                             broken
                                 ? 'bg-destructive-soft text-destructive'
                                 : share.kind === 'paste'
@@ -203,7 +203,7 @@ function Row({
                                 {shareLabel(share)}
                             </Link>
                             {share.password && (
-                                <span className="inline-flex shrink-0 items-center gap-1 rounded-[9px] bg-lavender-soft px-2 py-0.5 text-[12px] font-bold text-lavender">
+                                <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-lavender-soft px-2 py-0.5 text-[12px] font-bold text-lavender">
                                     <LockKey className="size-3.5" />
                                     <span className="max-sm:sr-only">
                                         Password
@@ -411,7 +411,7 @@ function LibraryRoute({ shares }: { shares: Share[] }) {
         );
 
     const emptyState = (
-        <div className="grid justify-items-center gap-1.5 rounded-[22px] bg-card px-6 py-12 text-center">
+        <div className="grid justify-items-center gap-1.5 rounded-xl bg-card px-6 py-12 text-center">
             <Dozo size={72} mood={mine.length === 0 ? 'calm' : 'sleep'} />
             <p className="mt-1 text-[16px] font-bold">
                 {mine.length === 0

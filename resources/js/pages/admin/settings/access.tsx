@@ -59,7 +59,7 @@ function AccessContent() {
                             <label
                                 key={value}
                                 htmlFor={`reg-${value}`}
-                                className="flex cursor-pointer gap-3 rounded-[18px] border-[1.5px] border-border bg-sunken px-4 py-3 transition-colors hover:border-border-strong has-data-[state=checked]:border-lavender"
+                                className="flex cursor-pointer gap-3 rounded-lg border border-border bg-sunken px-4 py-3 transition-colors hover:border-border-strong has-data-[state=checked]:border-lavender"
                             >
                                 <RadioGroupItem
                                     id={`reg-${value}`}

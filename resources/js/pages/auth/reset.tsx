@@ -20,8 +20,6 @@ function ResetContent() {
     return (
         <Panel
             title="Reset your password"
-            greeting="No worries."
-            mood="calm"
             intro="Enter your email and we send you a reset link."
             footer={
                 <Link className={authLinkClass} to="/signin">
@@ -30,7 +28,7 @@ function ResetContent() {
             }
         >
             {status ? (
-                <div className="rounded-[20px] bg-mint-soft px-4 py-4">
+                <div className="rounded-lg bg-mint-soft px-4 py-4">
                     <p className="flex items-center gap-2 font-bold text-mint">
                         <CheckCircle weight="fill" className="size-5" />
                         Reset link requested

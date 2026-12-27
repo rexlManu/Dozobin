@@ -70,7 +70,7 @@ function TokensContent() {
                 </form>
 
                 {account.tokens.length === 0 ? (
-                    <p className="rounded-[20px] bg-sunken px-4 py-3 text-muted-foreground">
+                    <p className="rounded-lg bg-sunken px-4 py-3 text-muted-foreground">
                         No tokens yet.
                     </p>
                 ) : (
@@ -79,7 +79,7 @@ function TokensContent() {
                             <li
                                 key={token.id}
                                 className={cn(
-                                    'rounded-[20px] bg-sunken py-3 pr-3 pl-4',
+                                    'rounded-lg bg-sunken py-3 pr-3 pl-4',
                                     token.revoked && 'opacity-70',
                                 )}
                             >
@@ -96,7 +96,7 @@ function TokensContent() {
                                                 {token.name}
                                             </span>
                                             {token.revoked && (
-                                                <span className="rounded-[10px] bg-destructive-soft px-2 py-0.5 text-[13px] font-bold text-destructive">
+                                                <span className="rounded-md bg-destructive-soft px-2 py-0.5 text-[13px] font-bold text-destructive">
                                                     Revoked
                                                 </span>
                                             )}
@@ -152,7 +152,7 @@ function TokensContent() {
                                 </div>
 
                                 {!token.revoked && (
-                                    <p className="mt-2.5 mr-1 rounded-[12px] bg-background px-3 py-2 font-mono text-[13px] break-all">
+                                    <p className="mt-2.5 mr-1 rounded-md bg-background px-3 py-2 font-mono text-[13px] break-all">
                                         {token.justCreated &&
                                         hiddenSecrets.has(token.id)
                                             ? maskApiToken(token.secret)
@@ -162,7 +162,7 @@ function TokensContent() {
 
                                 {token.justCreated &&
                                     !hiddenSecrets.has(token.id) && (
-                                        <div className="mt-2 mr-1 flex flex-wrap items-center gap-2 rounded-[16px] bg-warn-soft py-2 pr-2 pl-3">
+                                        <div className="mt-2 mr-1 flex flex-wrap items-center gap-2 rounded-lg bg-warn-soft py-2 pr-2 pl-3">
                                             <p className="mr-auto text-[14px] font-bold text-lamp">
                                                 Copy it now. Dōzobin will not
                                                 show it again.

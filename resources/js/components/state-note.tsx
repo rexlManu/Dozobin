@@ -16,9 +16,9 @@ export function StateNote({
 }) {
     return (
         <div className="mx-auto w-full max-w-[30rem] px-4 pt-14 pb-20 sm:pt-20">
-            <div className="grid justify-items-center gap-3.5 rounded-[28px] border-[1.5px] border-border bg-card px-6 py-8 text-center sm:px-8">
-                <Dozo size={110} mood={mood} />
-                <h1 className="text-[26px] leading-tight font-bold">{title}</h1>
+            <div className="grid justify-items-center gap-3 rounded-xl border border-border bg-card px-6 py-8 text-center sm:px-8">
+                <Dozo size={84} mood={mood} />
+                <h1 className="text-[22px] leading-tight font-bold">{title}</h1>
                 {children}
             </div>
         </div>

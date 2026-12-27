@@ -34,8 +34,6 @@ function RegisterContent() {
         return (
             <Panel
                 title="Registration is closed"
-                greeting="Sorry, not today."
-                mood="sleep"
                 intro="This installation does not take new Members right now. You can still share as a Guest or start a Transfer Session."
                 footer={
                     <Link className={authLinkClass} to="/">
@@ -54,8 +52,6 @@ function RegisterContent() {
         return (
             <Panel
                 title="Invite link unavailable"
-                greeting="Oh no."
-                mood="wow"
                 intro="This invite is invalid, expired, revoked or used up. Ask the administrator for a new link."
                 footer={
                     <Link className={authLinkClass} to="/">
@@ -73,7 +69,6 @@ function RegisterContent() {
     return (
         <Panel
             title="Create an account"
-            greeting="Nice to meet you."
             intro={
                 registration === 'invite'
                     ? 'This installation is invite only. You need a code from the administrator.'

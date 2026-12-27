@@ -44,11 +44,10 @@ export function PasteComposer({
     const canPreview = resolved.pasteType !== 'text' && body.trim().length > 0;
 
     return (
-        // A sheet of lined paper inside the Send card.
-        <div className="flex flex-col overflow-hidden rounded-[24px] bg-sunken">
-            <div className="shrink-0 px-3 pt-3">
+        <div className="flex flex-col overflow-hidden rounded-lg border border-border bg-sunken/50">
+            <div className="shrink-0 border-b border-border p-2">
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                    <div className="flex items-center gap-1 rounded-[14px] bg-background/60 p-1">
+                    <div className="flex items-center gap-1">
                         {(['write', 'preview'] as const).map((option) => (
                             <button
                                 key={option}
@@ -57,9 +56,9 @@ export function PasteComposer({
                                 disabled={option === 'preview' && !canPreview}
                                 onClick={() => setView(option)}
                                 className={cn(
-                                    'rounded-[10px] px-3 py-1 text-[13px] font-bold capitalize transition-colors disabled:opacity-40',
+                                    'rounded-sm px-2.5 py-1.5 text-[13px] font-bold capitalize transition-colors disabled:opacity-40',
                                     view === option
-                                        ? 'bg-lavender text-night'
+                                        ? 'bg-lavender-soft text-foreground'
                                         : 'text-muted-foreground hover:text-foreground',
                                 )}
                             >
@@ -140,7 +139,7 @@ export function PasteComposer({
           the full width of a 1440px window is unreadable. */}
             {view === 'write' ? (
                 <div>
-                    <div className="px-5">
+                    <div className="px-4">
                         <Textarea
                             value={body}
                             onChange={(event) => onBody(event.target.value)}
@@ -148,13 +147,13 @@ export function PasteComposer({
                             placeholder={
                                 'Paste or type anything. No title needed.'
                             }
-                            className="min-h-[260px] resize-y rounded-none border-0 bg-transparent bg-[repeating-linear-gradient(transparent_0_23px,rgb(185_168_255/0.08)_23px_24px)] bg-local bg-[position:0_13px] px-0 py-4 font-mono text-[14px] leading-[24px] shadow-none focus-visible:ring-0 md:text-[14px]"
+                            className="min-h-[260px] resize-y rounded-none border-0 bg-transparent px-0 py-4 font-mono text-[14px] leading-[24px] shadow-none focus-visible:ring-0 md:text-[14px]"
                         />
                     </div>
                 </div>
             ) : (
                 <div className="max-h-[520px] scrollbar-slim overflow-auto">
-                    <div className="px-5 py-4">
+                    <div className="px-4 py-4">
                         {resolved.pasteType === 'markdown' ? (
                             <MarkdownView body={body} />
                         ) : (

@@ -281,9 +281,9 @@ function AdminUserContent({
                     {recent.map((share) => (
                         <li
                             key={share.id}
-                            className="flex items-center gap-3 rounded-[20px] bg-card px-3.5 py-2.5"
+                            className="flex items-center gap-3 rounded-lg bg-card px-3.5 py-2.5"
                         >
-                            <span className="grid size-10 shrink-0 place-items-center rounded-[14px_16px_12px_18px] bg-sunken text-lavender">
+                            <span className="grid size-10 shrink-0 place-items-center rounded-md bg-sunken text-lavender">
                                 <FileGlyph
                                     mime={
                                         share.kind === 'file'
@@ -339,7 +339,7 @@ function AdminUserContent({
                     {account.sessions.map((session) => (
                         <li
                             key={session.id}
-                            className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-[20px] bg-card px-4 py-3"
+                            className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg bg-card px-4 py-3"
                         >
                             <div className="min-w-0 flex-1">
                                 <p className="font-bold">{session.device}</p>
@@ -381,7 +381,7 @@ function AdminUserContent({
                     {account.tokens.map((token) => (
                         <li
                             key={token.id}
-                            className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-[20px] bg-card px-4 py-3"
+                            className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg bg-card px-4 py-3"
                         >
                             <div className="min-w-0 flex-1">
                                 <p
@@ -467,7 +467,7 @@ function Section({
                 {action && <div className="ml-auto">{action}</div>}
             </div>
             {empty ? (
-                <p className="rounded-[20px] bg-card px-4 py-3.5 text-muted-foreground">
+                <p className="rounded-lg bg-card px-4 py-3.5 text-muted-foreground">
                     {empty}
                 </p>
             ) : (

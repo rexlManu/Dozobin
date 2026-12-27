@@ -3,7 +3,7 @@
 @import 'shadcn/tailwind.css';
 /*
   Zen Maru Gothic for every word of interface: rounded, soft, readable at small
-  sizes, and it carries the few Japanese glyphs (どうぞ) without a second font.
+  sizes.
   Fragment Mono only for strings a person might copy into a machine: code,
   Paste bodies, Access Codes, URLs and tokens.
 */
@@ -17,7 +17,7 @@
   its text sits about 2px low in every pill, chip and button. These faces reuse
   the Latin files with balanced metrics. For a character that several faces
   cover, the browser uses the face declared last, so Latin text takes these and
-  only the Japanese glyphs (どうぞ) still come from the Fontsource faces.
+  other scripts in file names and Pastes still come from the Fontsource faces.
 */
 @font-face {
     font-family: 'Zen Maru Gothic';
@@ -72,11 +72,10 @@
 /*
   Dōzobin design system: "Yoru" (night)
   -------------------------------------
-  A soft night world on a true black ground. Surfaces are deep indigo panels
-  with large, friendly radii. Sakura is the one action color, lamplight marks
-  time and warnings, lavender marks focus and live state, mint marks success.
-  A small parcel mascot, Dozo, appears at moments of welcome and empty states.
-  Full spec: DESIGN.md.
+  Quiet indigo panels on a near-black ground. Color carries meaning only:
+  sakura is the one main action, lavender is anything selected, focused or
+  live, lamplight is time and warnings, mint is success, coral is danger.
+  The painted sky shows only where somebody arrives. Full spec: DESIGN.md.
 */
 
 @theme inline {
@@ -117,15 +116,11 @@
     --color-lamp: var(--lamp);
     --color-night: var(--night);
 
-    --radius-sm: 10px;
-    --radius-md: 14px;
-    --radius-lg: 18px;
-    --radius-xl: 22px;
-    --radius-2xl: 26px;
-    --radius-3xl: 28px;
-    --radius-4xl: 32px;
-
-    --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+    /* Three radii: md for controls, lg for blocks in a panel, xl for panels. */
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 14px;
+    --radius-xl: 18px;
 }
 
 /*
@@ -134,15 +129,15 @@
 */
 :root,
 .dark {
-    --radius: 18px;
+    --radius: 14px;
     color-scheme: dark;
 
-    --background: #070616;
+    --background: #0b0a12;
     --foreground: #f5f1ff;
-    --card: #0e0c1a;
+    --card: #13111d;
     --card-foreground: var(--foreground);
-    --sunken: #15122a;
-    --popover: #15122a;
+    --sunken: #1b1829;
+    --popover: #1b1829;
     --popover-foreground: var(--foreground);
     --night: #120f2c;
 
@@ -150,11 +145,11 @@
     --primary-foreground: #3a0f1f;
     --primary-soft: rgb(255 179 199 / 0.12);
 
-    --secondary: #15122a;
+    --secondary: #1b1829;
     --secondary-foreground: var(--foreground);
-    --muted: #15122a;
-    --muted-foreground: #aaa2cc;
-    --accent: #1d1736;
+    --muted: #1b1829;
+    --muted-foreground: #a8a1c2;
+    --accent: #262238;
     --accent-foreground: var(--foreground);
 
     --lavender: #b9a8ff;
@@ -170,9 +165,9 @@
     --warn-foreground: #2a1c08;
     --warn-soft: rgb(255 217 138 / 0.1);
 
-    --border: #2a2540;
-    --border-strong: #4a4170;
-    --input: #2a2540;
+    --border: #282439;
+    --border-strong: #48405f;
+    --input: #322d47;
     --ring: #b9a8ff;
 }
 
@@ -242,28 +237,41 @@
     }
 
     /*
-      The one horizontal rail the header and every full-width page share, so the
-      wordmark always starts exactly where the content starts. Centred cards
+      The one horizontal rail the header, every page and the footer share, so
+      the wordmark always starts exactly where the content starts. Centred cards
       (sign-in, an expired Transfer Session) opt out on purpose: they are
       objects on the page rather than the page itself.
     */
     .rail {
-        @apply mx-auto w-full max-w-[68rem] px-4 sm:px-7;
+        @apply mx-auto w-full max-w-[72rem] px-4 sm:px-7;
+    }
+
+    /* The title of a page. One size everywhere. */
+    .page-title {
+        @apply text-[26px] leading-tight font-bold text-balance sm:text-[30px];
     }
 
     /*
       The Long night art: still images painted once from lib/night-paint.ts by
       resources/images/night/render.mjs. The browser downloads only the sky
-      that fits the screen shape, and paints nothing itself.
+      that fits the screen shape, and paints nothing itself. The veil on top
+      keeps the stars quieter than the text in front of them.
     */
     .night-sky {
-        background: #070616 url('../images/night/sky-wide.webp') center top /
-            cover no-repeat;
+        --night-veil: linear-gradient(
+            rgb(11 10 18 / 0.62),
+            rgb(11 10 18 / 0.3)
+        );
+        background:
+            var(--night-veil),
+            #070616 url('../images/night/sky-wide.webp') center top / cover
+                no-repeat;
     }
 
     @media (max-aspect-ratio: 4/5) {
         .night-sky {
-            background-image: url('../images/night/sky-tall.webp');
+            background-image:
+                var(--night-veil), url('../images/night/sky-tall.webp');
         }
     }
 
@@ -273,14 +281,9 @@
             repeat-x;
     }
 
-    /* The header spans wider than the content, like a window frame. */
-    .rail-wide {
-        @apply w-full px-4 sm:px-7;
-    }
-
-    /* Arrival of a new row or Transfer Item: a short, soft pop. Runs once. */
+    /* Arrival of a new row or Transfer Item: a short fade up. Runs once. */
     .dz-pop {
-        animation: dz-pop 0.5s var(--ease-bounce) both;
+        animation: dz-pop 0.25s ease-out both;
     }
 
     /*
@@ -357,7 +360,7 @@
 @keyframes dz-pop {
     from {
         opacity: 0;
-        transform: translateY(8px) scale(0.96);
+        transform: translateY(6px);
     }
 }
 

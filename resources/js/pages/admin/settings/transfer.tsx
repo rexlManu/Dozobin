@@ -47,7 +47,7 @@ function TransferContent({ transfer }: { transfer: TransferSession | null }) {
                     </div>
                 </AdminSettingsField>
 
-                <p className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-[18px] bg-sunken px-4 py-3 text-[14px]">
+                <p className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg bg-sunken px-4 py-3 text-[14px]">
                     {live ? (
                         <>
                             <Tag tone="mint">Running</Tag>

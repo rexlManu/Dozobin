@@ -124,7 +124,7 @@ function FileShareBody({ share }: { share: FileShare }) {
         <div className="rail grid gap-6 pt-4 pb-20 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
             <FilePreview share={share} />
 
-            <section className="grid gap-4 rounded-[28px] border-[1.5px] border-border bg-card p-6 lg:sticky lg:top-20">
+            <section className="grid gap-4 rounded-xl border border-border bg-card p-6 lg:sticky lg:top-20">
                 <p className="flex items-center gap-2.5 text-muted-foreground">
                     <Dozo size={56} mood="happy" />
                     Someone sent you a file.
@@ -132,7 +132,7 @@ function FileShareBody({ share }: { share: FileShare }) {
                 <h1 className="flex items-start gap-2 text-[24px] leading-tight font-bold [overflow-wrap:anywhere]">
                     {share.filename}
                 </h1>
-                <dl className="border-y-[1.5px] border-dashed border-border py-3">
+                <dl className="border-y border-dashed border-border py-3">
                     <ShareMetaRow label="Size">
                         {formatBytes(share.size)}
                     </ShareMetaRow>

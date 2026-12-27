@@ -97,7 +97,7 @@ function ReportRow({
     const open = report.status === 'open';
 
     return (
-        <article className="grid gap-3.5 rounded-[22px] border-[1.5px] border-border bg-card p-[18px] sm:p-[22px]">
+        <article className="grid gap-3.5 rounded-xl border border-border bg-card p-[18px] sm:p-[22px]">
             <div className="flex flex-wrap items-center gap-2">
                 <Tag tone={STATUS_TONE[report.status]}>
                     {STATUS_LABEL[report.status]}
@@ -229,7 +229,7 @@ function ReportsContent() {
                 ]}
             />
             {shown.length === 0 ? (
-                <div className="grid justify-items-center gap-3 rounded-[22px] border-[1.5px] border-border bg-card px-6 py-12 text-center">
+                <div className="grid justify-items-center gap-3 rounded-xl border border-border bg-card px-6 py-12 text-center">
                     <Dozo mood="sleep" size={72} />
                     <p className="text-[17px] font-bold">
                         {filter === 'open' ? 'No open reports' : 'No reports'}

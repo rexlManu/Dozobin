@@ -14,7 +14,7 @@ function Frame({
 }) {
     return (
         <div
-            className={`overflow-hidden rounded-[28px] border-[1.5px] border-border bg-sunken ${className}`}
+            className={`overflow-hidden rounded-xl border border-border bg-sunken ${className}`}
         >
             {children}
         </div>
@@ -79,7 +79,7 @@ export function FilePreview({ share }: { share: FileShare }) {
                     {share.filename.split('.').pop()?.toUpperCase() ?? 'this'}{' '}
                     files, so downloading is the way in.
                 </p>
-                <p className="mt-4 inline-flex items-center gap-2 rounded-[12px] bg-card px-3 py-1.5 text-[13px] font-bold text-muted-foreground">
+                <p className="mt-4 inline-flex items-center gap-2 rounded-md bg-card px-3 py-1.5 text-[13px] font-bold text-muted-foreground">
                     <FileGlyph
                         mime={share.mime}
                         filename={share.filename}

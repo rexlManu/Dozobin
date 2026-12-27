@@ -134,7 +134,7 @@ function ShareBlob({ share, broken }: { share: Share; broken: boolean }) {
     return (
         <span
             className={cn(
-                'grid size-10 shrink-0 place-items-center rounded-[14px_16px_12px_18px]',
+                'grid size-10 shrink-0 place-items-center rounded-md',
                 broken
                     ? 'bg-destructive-soft text-destructive'
                     : 'bg-sunken text-lavender',
@@ -765,7 +765,7 @@ export function AdminUploadsExplorer({
                                         aria-pressed={on}
                                         onClick={() => toggleType(key)}
                                         className={cn(
-                                            'inline-flex items-center gap-1.5 rounded-[13px] border-[1.5px] px-3 py-1.5 text-[14px] font-bold transition-[transform,color,border-color] duration-200 ease-bounce',
+                                            'ease-bounce inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-[14px] font-bold transition-[transform,color,border-color] duration-200',
                                             on
                                                 ? '-translate-y-px border-lamp bg-lamp text-warn-foreground'
                                                 : 'border-border text-muted-foreground hover:border-border-strong hover:text-foreground',

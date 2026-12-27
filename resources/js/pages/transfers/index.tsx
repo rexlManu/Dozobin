@@ -102,7 +102,7 @@ function ScanDialog({ onCode }: { onCode: (code: string) => void }) {
                         Point the camera at a Dōzobin Transfer Session QR code.
                     </DialogDescription>
                 </DialogHeader>
-                <div className="relative aspect-square overflow-hidden rounded-[22px] bg-sunken">
+                <div className="relative aspect-square overflow-hidden rounded-xl bg-sunken">
                     <video
                         ref={videoRef}
                         muted
@@ -110,7 +110,7 @@ function ScanDialog({ onCode }: { onCode: (code: string) => void }) {
                         className="size-full object-cover"
                         aria-label="QR code camera preview"
                     />
-                    <div className="absolute inset-6 rounded-[18px] border-[2.5px] border-dashed border-lavender/60" />
+                    <div className="absolute inset-6 rounded-lg border-2 border-dashed border-lavender/60" />
                 </div>
                 {cameraError && (
                     <p className="text-[14px] font-bold text-destructive">
@@ -169,7 +169,7 @@ function TransferLobbyRoute({
         >
             <div className="rail grid gap-5 pb-20 md:grid-cols-2">
                 {live && (
-                    <p className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-[22px] border-[1.5px] border-lavender/50 bg-lavender-soft px-4 py-3 md:col-span-2">
+                    <p className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-lavender/50 bg-lavender-soft px-4 py-3 md:col-span-2">
                         <Dozo size={40} mood="happy" />
                         <span className="font-bold">
                             A session is open on this device
@@ -191,7 +191,7 @@ function TransferLobbyRoute({
                     </p>
                 )}
 
-                <section className="grid content-start gap-3.5 rounded-[28px] border-[1.5px] border-border bg-card p-6 sm:p-7">
+                <section className="grid content-start gap-3.5 rounded-xl border border-border bg-card p-6 sm:p-7">
                     <h2 className="text-[24px] font-bold">Start here</h2>
                     <p className="text-muted-foreground">
                         Open a session on this device, then join it from your
@@ -208,7 +208,7 @@ function TransferLobbyRoute({
                 </section>
 
                 <form
-                    className="grid content-start gap-3.5 rounded-[28px] border-[1.5px] border-border bg-card p-6 sm:p-7"
+                    className="grid content-start gap-3.5 rounded-xl border border-border bg-card p-6 sm:p-7"
                     onSubmit={(event) => {
                         event.preventDefault();
                         attempt(code);

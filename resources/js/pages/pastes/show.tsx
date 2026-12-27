@@ -137,7 +137,7 @@ function PasteBody({ share }: { share: PasteShare }) {
     return (
         <div className="rail pt-4 pb-20">
             <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start">
-                <div className="min-w-0 overflow-hidden rounded-[28px] border-[1.5px] border-border bg-card">
+                <div className="min-w-0 overflow-hidden rounded-xl border border-border bg-card">
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-2 bg-sunken px-4 py-2.5">
                         <span className="font-bold">{typeLabel}</span>
 
@@ -209,7 +209,7 @@ function PasteBody({ share }: { share: PasteShare }) {
                     </div>
                 </div>
 
-                <aside className="grid gap-4 rounded-[28px] border-[1.5px] border-border bg-card p-6 lg:sticky lg:top-20">
+                <aside className="grid gap-4 rounded-xl border border-border bg-card p-6 lg:sticky lg:top-20">
                     <p className="flex items-center gap-2.5 text-muted-foreground">
                         <Dozo size={56} mood="happy" />
                         Someone sent you some text.
@@ -230,7 +230,7 @@ function PasteBody({ share }: { share: PasteShare }) {
                         </Button>
                     </div>
 
-                    <dl className="border-y-[1.5px] border-dashed border-border py-3">
+                    <dl className="border-y border-dashed border-border py-3">
                         <ShareMetaRow label="Content">{typeLabel}</ShareMetaRow>
                         <ShareMetaRow label="Length">
                             <span>

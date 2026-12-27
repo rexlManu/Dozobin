@@ -47,7 +47,7 @@ export function Unavailable({
         <StateNote mood={mood} title={title}>
             <p className="text-muted-foreground">{body}</p>
             {detail && (
-                <p className="w-full rounded-[14px] bg-sunken px-3.5 py-2 font-mono text-[13px] break-all text-muted-foreground">
+                <p className="w-full rounded-md bg-sunken px-3.5 py-2 font-mono text-[13px] break-all text-muted-foreground">
                     {detail}
                 </p>
             )}

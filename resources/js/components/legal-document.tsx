@@ -31,7 +31,7 @@ export function LegalDocument({
             }
         >
             <div className="rail pb-16">
-                <article className="grid max-w-[46rem] gap-7 rounded-[28px] border-[1.5px] border-border bg-card p-[22px] sm:p-[34px]">
+                <article className="grid max-w-[46rem] gap-7 rounded-xl border border-border bg-card p-[22px] sm:p-[34px]">
                     {sections.map((section, index) => (
                         <section key={section.title} className="grid gap-2.5">
                             <h2 className="flex gap-2.5 text-[19px] leading-snug font-bold">

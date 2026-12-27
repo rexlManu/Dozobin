@@ -78,7 +78,8 @@ function AccountMenu() {
             <DropdownMenuTrigger asChild>
                 <button
                     type="button"
-                    className="flex items-center gap-2 rounded-[14px] bg-white/8 py-1 pr-3.5 pl-1 font-bold transition-colors hover:bg-white/12 aria-expanded:bg-white/12"
+                    aria-label={`Account menu for ${account.name}`}
+                    className="flex items-center gap-2 rounded-md py-1 pr-1 pl-1 font-bold transition-colors hover:bg-white/8 aria-expanded:bg-white/8 sm:pr-2.5"
                 >
                     <Avatar className="size-7">
                         <AvatarImage src={account.avatarSrc} alt="" />
@@ -106,7 +107,7 @@ function AccountMenu() {
                         </p>
                     </div>
                     {account.role === 'admin' && (
-                        <span className="rounded-[9px] bg-lavender-soft px-2 py-0.5 text-[12px] font-bold text-lavender">
+                        <span className="rounded-sm bg-sunken px-2 py-0.5 text-[12px] font-bold text-muted-foreground">
                             Admin
                         </span>
                     )}
@@ -180,23 +181,22 @@ function ImpersonationBanner() {
 }
 
 /**
- * The frame of every page. A night sky of one fixed height sits behind the top
- * of the page, so switching pages never moves it. `head` (the page title)
- * sits inside the sky, above the rooftops; the page body always starts where
- * the rooftops meet the ground.
+ * The frame of every page: header, title, body, footer. `scene` puts the
+ * painted night behind it and is for pages where somebody arrives (Send, the
+ * Transfer lobby, a locked or expired share). Pages for working and reading
+ * stay on the plain ground, so nothing competes with the content.
  */
 export function AppShell({
     children,
     variant = 'app',
+    scene = false,
     head,
-    headerExtra,
 }: {
     children: React.ReactNode;
     variant?: 'app' | 'public';
-    /** The page title block, drawn in the sky. */
+    scene?: boolean;
+    /** The page title block, above the body. */
     head?: React.ReactNode;
-    /** Route-level controls that belong in the header rather than on the page. */
-    headerExtra?: React.ReactNode;
 }) {
     const account = usePage<SharedPageProps>().props.auth.user;
     const role = account?.role ?? 'guest';
@@ -207,22 +207,27 @@ export function AppShell({
 
     return (
         <div className="relative isolate flex min-h-[100dvh] flex-col">
-            <NightSky />
+            {scene && <NightSky />}
 
             <header
                 className={cn(
-                    'sticky top-0 z-30 -mb-16 transition-colors duration-200',
-                    scrolled && 'bg-background/85 backdrop-blur-md',
+                    'sticky top-0 z-30 border-b transition-colors duration-200',
+                    scene && !scrolled
+                        ? 'border-transparent'
+                        : 'border-border bg-background',
                 )}
             >
                 <ImpersonationBanner />
-                <div className="rail-wide flex h-16 items-center gap-5">
-                    <Link to="/" className="rounded-[14px]">
+                <div className="rail flex h-14 items-center gap-6">
+                    <Link to="/" className="rounded-md">
                         <Wordmark />
                     </Link>
 
                     {showNav && (
-                        <nav className="hidden items-center gap-1 md:flex">
+                        <nav
+                            aria-label="Main"
+                            className="hidden items-center gap-1 md:flex"
+                        >
                             {items.map((item) => (
                                 <NavLink
                                     key={item.to}
@@ -230,9 +235,9 @@ export function AppShell({
                                     end={item.to === '/'}
                                     className={({ isActive }) =>
                                         cn(
-                                            'rounded-[14px] px-3.5 py-1.5 text-[15px] font-bold transition-colors',
+                                            'rounded-md px-3 py-1.5 text-[14px] font-bold transition-colors',
                                             isActive
-                                                ? 'bg-foreground text-night'
+                                                ? 'bg-lavender-soft text-foreground'
                                                 : 'text-muted-foreground hover:text-foreground',
                                         )
                                     }
@@ -242,8 +247,6 @@ export function AppShell({
                             ))}
                         </nav>
                     )}
-
-                    {headerExtra}
 
                     <div className="ml-auto flex shrink-0 items-center gap-2">
                         {variant === 'public' && (
@@ -256,22 +259,16 @@ export function AppShell({
                 </div>
             </header>
 
-            <main className="flex-1">
-                <div className="h-[300px] sm:h-[340px]">
-                    {head && (
-                        <div className="rail pt-[88px] sm:pt-[100px]">
-                            {head}
-                        </div>
-                    )}
-                </div>
-                <div className="relative z-10 -mt-16">{children}</div>
+            <main className="flex-1 pt-6 pb-16 sm:pt-9">
+                {head && <div className="rail pb-6">{head}</div>}
+                {children}
             </main>
 
-            <NightCity />
+            {scene && <NightCity />}
             <SiteFooter phoneNav={showNav} />
 
             {showNav && (
-                <nav className="pb-safe fixed inset-x-0 bottom-0 z-30 grid grid-flow-col gap-1 bg-background/95 px-2 pt-1.5 backdrop-blur-md md:hidden">
+                <nav className="pb-safe fixed inset-x-0 bottom-0 z-30 grid grid-flow-col gap-1 border-t border-border bg-background px-2 pt-1.5 md:hidden">
                     {items.map((item) => {
                         const active =
                             item.to === '/'
@@ -284,9 +281,9 @@ export function AppShell({
                                 to={item.to}
                                 aria-current={active ? 'page' : undefined}
                                 className={cn(
-                                    'mb-1.5 flex flex-col items-center gap-0.5 rounded-[14px] py-1.5 text-[12px] font-bold transition-colors',
+                                    'mb-1.5 flex flex-col items-center gap-0.5 rounded-md py-1.5 text-[12px] font-bold transition-colors',
                                     active
-                                        ? 'bg-sunken text-foreground'
+                                        ? 'text-lavender'
                                         : 'text-muted-foreground',
                                 )}
                             >

@@ -128,7 +128,7 @@ function HousekeepingContent({ shares }: { shares: Share[] }) {
 
             <section className="grid gap-2">
                 <h3 className="mb-1 text-[17px] font-bold">Clean up now</h3>
-                <div className="flex flex-wrap items-center gap-3 rounded-[20px] bg-card px-4 py-3">
+                <div className="flex flex-wrap items-center gap-3 rounded-lg bg-card px-4 py-3">
                     <div className="mr-auto min-w-0">
                         <p className="font-bold">Delete every Guest share</p>
                         <p className="text-[13px] text-muted-foreground">
@@ -151,7 +151,7 @@ function HousekeepingContent({ shares }: { shares: Share[] }) {
                     </Button>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-3 rounded-[20px] bg-card px-4 py-3">
+                <div className="flex flex-wrap items-center gap-3 rounded-lg bg-card px-4 py-3">
                     <div className="mr-auto min-w-0">
                         <p className="font-bold">Clean expired payloads</p>
                         <p className="text-[13px] text-muted-foreground">

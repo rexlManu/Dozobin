@@ -442,7 +442,7 @@ function InvitesContent() {
             />
 
             {!registrationEnabled && (
-                <p className="flex items-start gap-2.5 rounded-[20px] bg-warn-soft px-4 py-3 text-lamp">
+                <p className="flex items-start gap-2.5 rounded-lg bg-warn-soft px-4 py-3 text-lamp">
                     <WarningCircle
                         weight="fill"
                         className="mt-0.5 size-[18px] shrink-0"

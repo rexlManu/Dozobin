@@ -47,7 +47,7 @@ function ExpirationChoices({
                             )
                         }
                         className={cn(
-                            'rounded-[13px] border-[1.5px] px-3 py-1.5 text-[14px] font-bold transition-[transform,color,border-color] duration-200 ease-bounce',
+                            'ease-bounce rounded-md border px-3 py-1.5 text-[14px] font-bold transition-[transform,color,border-color] duration-200',
                             on
                                 ? '-translate-y-px border-lamp bg-lamp text-warn-foreground'
                                 : 'border-border text-muted-foreground hover:border-border-strong hover:text-foreground',

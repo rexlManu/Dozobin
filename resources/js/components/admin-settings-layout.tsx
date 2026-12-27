@@ -342,13 +342,13 @@ function MenuItem({
             to={`/admin/settings/${section.key}`}
             aria-current={active ? 'page' : undefined}
             className={cn(
-                'group flex items-center gap-3 rounded-[16px] px-2.5 py-2 transition-colors',
+                'group flex items-center gap-3 rounded-lg px-2.5 py-2 transition-colors',
                 active ? 'bg-white/[0.07]' : 'hover:bg-white/[0.04]',
             )}
         >
             <span
                 className={cn(
-                    'grid size-9 shrink-0 place-items-center rounded-[12px] transition-colors',
+                    'grid size-9 shrink-0 place-items-center rounded-md transition-colors',
                     active
                         ? 'bg-lavender text-night'
                         : 'bg-sunken text-muted-foreground group-hover:text-foreground',
@@ -420,7 +420,7 @@ export function AdminSettingsFrame({
         <div className="grid gap-5 lg:grid-cols-[18rem_minmax(0,1fr)] lg:items-start lg:gap-6">
             <nav
                 aria-label="Settings"
-                className="hidden rounded-[24px] border-[1.5px] border-border bg-card p-2 lg:sticky lg:top-20 lg:grid lg:gap-1"
+                className="hidden rounded-xl border border-border bg-card p-2 lg:sticky lg:top-20 lg:grid lg:gap-1"
             >
                 {GROUPS.map((group) => (
                     <div key={group} className="grid gap-0.5">
@@ -444,9 +444,9 @@ export function AdminSettingsFrame({
                 <DropdownMenuTrigger asChild>
                     <button
                         type="button"
-                        className="flex w-full items-center gap-3 rounded-[20px] border-[1.5px] border-border bg-card px-3 py-2.5 text-left transition-colors hover:border-border-strong aria-expanded:border-lavender lg:hidden"
+                        className="flex w-full items-center gap-3 rounded-lg border border-border bg-card px-3 py-2.5 text-left transition-colors hover:border-border-strong aria-expanded:border-lavender lg:hidden"
                     >
-                        <span className="grid size-9 shrink-0 place-items-center rounded-[12px] bg-lavender text-night">
+                        <span className="grid size-9 shrink-0 place-items-center rounded-md bg-lavender text-night">
                             <Glyph weight="fill" className="size-[18px]" />
                         </span>
                         <span className="grid min-w-0 flex-1">
@@ -515,7 +515,7 @@ export function AdminSettingsFrame({
 
             <div className="flex min-w-0 flex-col gap-5">
                 <header className="flex items-start gap-3.5">
-                    <span className="hidden size-11 shrink-0 place-items-center rounded-[14px] bg-lavender-soft text-lavender lg:grid">
+                    <span className="hidden size-11 shrink-0 place-items-center rounded-md bg-lavender-soft text-lavender lg:grid">
                         <Glyph weight="fill" className="size-[22px]" />
                     </span>
                     <div className="min-w-0">
@@ -625,7 +625,7 @@ export function AdminSettingsLayout({
                 <div
                     role="status"
                     className={cn(
-                        'dz-pop sticky bottom-[84px] z-20 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-[20px] border-[1.5px] bg-popover py-2.5 pr-2.5 pl-4 shadow-[0_18px_44px_-18px_rgb(0_0_0/0.8)] md:bottom-5',
+                        'dz-pop sticky bottom-[84px] z-20 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border bg-popover py-2.5 pr-2.5 pl-4 shadow-[0_18px_44px_-18px_rgb(0_0_0/0.8)] md:bottom-5',
                         saved && !dirty ? 'border-mint/40' : 'border-lamp/40',
                     )}
                 >

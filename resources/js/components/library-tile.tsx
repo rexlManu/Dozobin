@@ -142,7 +142,7 @@ export function LibraryTile({
     return (
         <li
             className={cn(
-                'group relative overflow-hidden rounded-[24px] border-[1.5px] p-2 transition-[transform,border-color] duration-200 ease-bounce hover:-translate-y-0.5',
+                'group ease-bounce relative overflow-hidden rounded-xl border p-2 transition-[transform,border-color] duration-200 hover:-translate-y-0.5',
                 selected
                     ? 'border-lavender bg-accent'
                     : 'border-border bg-card hover:border-border-strong',
@@ -150,7 +150,7 @@ export function LibraryTile({
         >
             <Link
                 to={path}
-                className="block aspect-[4/3] overflow-hidden rounded-[18px] bg-sunken"
+                className="block aspect-[4/3] overflow-hidden rounded-lg bg-sunken"
                 aria-label={label}
             >
                 <Face share={share} broken={broken} now={now} />

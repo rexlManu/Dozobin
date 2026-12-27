@@ -48,7 +48,7 @@ function SwitchRow({
     error?: string;
 }) {
     return (
-        <div className="flex items-start gap-3 rounded-[20px] bg-sunken p-4">
+        <div className="flex items-start gap-3 rounded-lg bg-sunken p-4">
             <Switch
                 id={id}
                 checked={checked}
@@ -152,7 +152,7 @@ function SettingsContent({ defaults }: { defaults: AdminConfig }) {
                             <label
                                 key={value}
                                 htmlFor={`install-reg-${value}`}
-                                className="flex cursor-pointer gap-3 rounded-[18px] border-[1.5px] border-border px-4 py-3 transition-colors hover:border-border-strong has-data-[state=checked]:border-lavender has-data-[state=checked]:bg-lavender-soft"
+                                className="flex cursor-pointer gap-3 rounded-lg border border-border px-4 py-3 transition-colors hover:border-border-strong has-data-[state=checked]:border-lavender has-data-[state=checked]:bg-lavender-soft"
                             >
                                 <RadioGroupItem
                                     id={`install-reg-${value}`}

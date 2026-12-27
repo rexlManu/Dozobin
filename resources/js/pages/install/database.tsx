@@ -24,7 +24,7 @@ function Verdict({
     const Icon = ok ? CheckCircle : WarningCircle;
 
     return (
-        <li className="flex items-start gap-3 rounded-[18px] bg-sunken px-4 py-3">
+        <li className="flex items-start gap-3 rounded-lg bg-sunken px-4 py-3">
             <Icon
                 weight="fill"
                 aria-hidden
@@ -41,7 +41,7 @@ function Verdict({
             </div>
             <span
                 className={cn(
-                    'shrink-0 rounded-[10px] px-2 py-0.5 text-[13px] font-bold',
+                    'shrink-0 rounded-md px-2 py-0.5 text-[13px] font-bold',
                     ok
                         ? 'bg-mint-soft text-mint'
                         : 'bg-destructive-soft text-destructive',
@@ -64,7 +64,7 @@ function ConnectionCard({ database }: { database: InstallDatabaseStatus }) {
             : `${database.host}:${database.port ?? ''} · ${database.database}`;
 
     return (
-        <div className="rounded-[20px] bg-sunken p-4">
+        <div className="rounded-lg bg-sunken p-4">
             <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
                 {database.connected ? (
                     <CheckCircle
@@ -112,7 +112,7 @@ function ConnectionCard({ database }: { database: InstallDatabaseStatus }) {
             </dl>
 
             {database.error !== null && (
-                <p className="mt-3 rounded-[14px] bg-background px-3.5 py-3 font-mono text-[13px] leading-relaxed break-all text-destructive">
+                <p className="mt-3 rounded-md bg-background px-3.5 py-3 font-mono text-[13px] leading-relaxed break-all text-destructive">
                     {database.error}
                 </p>
             )}

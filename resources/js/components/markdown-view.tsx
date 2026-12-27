@@ -30,7 +30,7 @@ export function MarkdownView({
                 '[&_table]:w-full [&_table]:border-collapse [&_table]:text-sm',
                 '[&_th]:border-b [&_th]:border-border-strong [&_th]:pb-2 [&_th]:text-left [&_th]:font-medium',
                 '[&_td]:border-b [&_td]:border-border [&_td]:py-2 [&_td]:pr-4 [&_td]:align-top',
-                '[&_:not(pre)>code]:rounded-[6px] [&_:not(pre)>code]:bg-sunken [&_:not(pre)>code]:px-1.5 [&_:not(pre)>code]:py-0.5 [&_:not(pre)>code]:font-mono [&_:not(pre)>code]:text-[0.85em] [&_:not(pre)>code]:text-[#d9d0ff]',
+                '[&_:not(pre)>code]:rounded-sm [&_:not(pre)>code]:bg-sunken [&_:not(pre)>code]:px-1.5 [&_:not(pre)>code]:py-0.5 [&_:not(pre)>code]:font-mono [&_:not(pre)>code]:text-[0.85em] [&_:not(pre)>code]:text-[#d9d0ff]',
                 className,
             )}
         >
@@ -50,7 +50,7 @@ export function MarkdownView({
                         }
 
                         return (
-                            <div className="overflow-hidden rounded-[18px] bg-sunken">
+                            <div className="overflow-hidden rounded-lg bg-sunken">
                                 <CodeBlock
                                     code={text}
                                     language={match[1]}

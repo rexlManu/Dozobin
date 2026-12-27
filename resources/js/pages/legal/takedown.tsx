@@ -134,7 +134,7 @@ function TakedownForm({ shareUrl }: { shareUrl: string }) {
             </div>
 
             <Field data-invalid={Boolean(form.errors.good_faith)}>
-                <label className="flex items-start gap-3 rounded-[18px] bg-sunken px-4 py-3.5">
+                <label className="flex items-start gap-3 rounded-lg bg-sunken px-4 py-3.5">
                     <Checkbox
                         className="mt-0.5"
                         checked={form.data.good_faith}
@@ -182,9 +182,9 @@ function TakedownContent() {
             }
         >
             <div className="rail pb-16">
-                <section className="max-w-[46rem] rounded-[28px] border-[1.5px] border-border bg-card p-[22px] sm:p-[30px]">
+                <section className="max-w-[46rem] rounded-xl border border-border bg-card p-[22px] sm:p-[30px]">
                     {flash.status ? (
-                        <div className="rounded-[20px] bg-mint-soft px-4 py-4">
+                        <div className="rounded-lg bg-mint-soft px-4 py-4">
                             <p className="flex items-center gap-2 font-bold text-mint">
                                 <CheckCircle weight="fill" className="size-5" />
                                 Report sent
