@@ -3,18 +3,18 @@ import { ArrowUpRight, X } from '@phosphor-icons/react';
 import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { AppShell } from '@/components/app-shell';
-import { PillNav } from '@/components/pill-nav';
+import { SectionNav } from '@/components/section-nav';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import type { SharedPageProps } from '@/types';
 
-/** Top-level sections. `match` is the path prefix that marks the pill active. */
+/** Top-level sections. `match` is the path prefix that marks the tab active. */
 const NAV = [
     { to: '/admin/users', match: '/admin/users', label: 'Users' },
     { to: '/admin/invites', match: '/admin/invites', label: 'Invites' },
     { to: '/admin/uploads', match: '/admin/uploads', label: 'Uploads' },
     // "Sessions" rather than "Transfer sessions", because Settings already has
-    // a tab by that name. The page's own heading says the full thing.
+    // a tab by that name. The page heading for screen readers says it in full.
     { to: '/admin/sessions', match: '/admin/sessions', label: 'Sessions' },
     { to: '/admin/reports', match: '/admin/reports', label: 'Reports' },
     {
@@ -53,7 +53,7 @@ export function Tag({
         <span
             title={title}
             className={cn(
-                'inline-flex items-center gap-1 rounded-[10px] px-2.5 py-0.5 text-[13px] font-bold whitespace-nowrap',
+                'inline-flex items-center gap-1 rounded-sm px-2 py-0.5 text-[12px] font-bold whitespace-nowrap',
                 TAG_TONE[tone],
                 className,
             )}
@@ -63,14 +63,14 @@ export function Tag({
     );
 }
 
-/** A soft meter for "used of allowed": quota on users, uses on invites. */
+/** A meter for "used of allowed": quota on users, uses on invites. */
 export function Meter({ ratio, full }: { ratio: number; full: boolean }) {
     return (
-        <span className="block h-2 w-full overflow-hidden rounded-full bg-sunken">
+        <span className="block h-1.5 w-full overflow-hidden rounded-full bg-sunken">
             <span
                 className={cn(
                     'block h-full rounded-full',
-                    full ? 'bg-destructive' : 'bg-lamp',
+                    full ? 'bg-destructive' : 'bg-lavender',
                 )}
                 style={{ width: `${Math.max(3, ratio * 100)}%` }}
             />
@@ -78,46 +78,37 @@ export function Meter({ ratio, full }: { ratio: number; full: boolean }) {
     );
 }
 
-/** The bold heading at the top of each admin page, with an optional action on the right. */
-export function AdminPageHead({
+/**
+ * One panel with an optional title row. Everything inside is split by
+ * hairlines, so rows bring their own padding (`px-5`) and no border.
+ */
+export function AdminPanel({
     title,
-    description,
+    count,
     action,
-}: {
-    title: ReactNode;
-    description?: ReactNode;
-    action?: ReactNode;
-}) {
-    return (
-        <header className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
-            <div className="min-w-0">
-                <h2 className="text-[22px] font-bold">{title}</h2>
-                {description && (
-                    <p className="mt-1 max-w-[62ch] text-muted-foreground">
-                        {description}
-                    </p>
-                )}
-            </div>
-            {action}
-        </header>
-    );
-}
-
-/** The panel that holds a form or a block of facts. */
-export function AdminCard({
-    className,
     children,
 }: {
-    className?: string;
+    title?: ReactNode;
+    /** Shown muted behind the title, for a panel that lists things. */
+    count?: number;
+    action?: ReactNode;
     children: ReactNode;
 }) {
     return (
-        <section
-            className={cn(
-                'rounded-[28px] border-[1.5px] border-border bg-card p-5 sm:p-[26px]',
-                className,
+        <section className="min-w-0 divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
+            {title && (
+                <div className="flex min-h-13 flex-wrap items-center justify-between gap-x-4 gap-y-2 px-5 py-2.5">
+                    <h3 className="text-[17px] font-bold">
+                        {title}
+                        {count !== undefined && (
+                            <span className="ml-1.5 text-muted-foreground tabular-nums">
+                                {count}
+                            </span>
+                        )}
+                    </h3>
+                    {action}
+                </div>
             )}
-        >
             {children}
         </section>
     );
@@ -138,7 +129,7 @@ function UpdateNotice() {
     }
 
     return (
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-[20px] bg-lavender-soft py-2.5 pr-2.5 pl-4">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg bg-lavender-soft py-2 pr-2 pl-4 text-[14px]">
             <ArrowUpRight
                 aria-hidden
                 weight="bold"
@@ -186,8 +177,8 @@ function UpdateNotice() {
 }
 
 /**
- * Frame for every admin page: the title and section pills in the sky, then
- * the update notice. The nav sits on top rather than in a sidebar so wide
+ * Frame for every admin page: the title and section tabs, then the
+ * update notice. The nav sits on top rather than in a sidebar so wide
  * tables get the full rail. Settings pages add their own menu
  * (`AdminSettingsFrame`).
  */
@@ -198,11 +189,9 @@ export function AdminLayout({ children }: { children: ReactNode }) {
     return (
         <AppShell
             head={
-                <div className="grid gap-4">
-                    <h1 className="text-[32px] leading-tight font-bold sm:text-[44px]">
-                        Administration
-                    </h1>
-                    <PillNav
+                <div className="grid gap-2">
+                    <h1 className="page-title">Administration</h1>
+                    <SectionNav
                         label="Administration"
                         items={NAV.map((item) =>
                             item.to === '/admin/reports'
@@ -214,7 +203,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
                 </div>
             }
         >
-            <div className="rail grid gap-5 pb-10">
+            <div className="rail grid gap-5">
                 <UpdateNotice />
 
                 <div className="flex min-w-0 flex-col gap-5">{children}</div>

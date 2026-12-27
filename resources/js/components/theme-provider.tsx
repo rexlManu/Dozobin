@@ -4,7 +4,8 @@ import type { SharedPageProps } from '@/types';
 
 /**
  * System mode follows the OS query live, so switching the OS theme moves the
- * app without a reload.
+ * app without a reload. `color-scheme` stays dark in app.css either way: Yoru
+ * has one palette, and native controls such as the audio player must match it.
  */
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
     const appearance = usePage<SharedPageProps>().props.appearance;
@@ -18,7 +19,6 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
                 appearance === 'dark' ||
                 (appearance === 'system' && query.matches);
             root.classList.toggle('dark', dark);
-            root.style.colorScheme = dark ? 'dark' : 'light';
         };
 
         apply();

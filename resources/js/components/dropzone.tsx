@@ -79,16 +79,26 @@ export function DropZone({
     return (
         <div
             className={cn(
-                'grid min-h-[250px] place-content-center justify-items-center gap-2.5 rounded-[24px] border-[2.5px] border-dashed px-6 py-8 text-center transition-[border-color,background-color,transform] duration-200 ease-bounce',
+                'grid min-h-[220px] place-content-center justify-items-center gap-4 rounded-lg border border-dashed px-6 py-8 text-center transition-colors duration-150 sm:min-h-[300px]',
                 dragging
-                    ? 'scale-[1.01] border-primary bg-primary-soft'
-                    : 'border-border-strong bg-[radial-gradient(circle_at_50%_120%,rgb(185_168_255/0.1),transparent_60%)]',
+                    ? 'border-lavender bg-lavender-soft'
+                    : 'border-border-strong bg-sunken/50',
             )}
         >
-            <p className="text-[28px] leading-tight font-bold sm:text-[30px]">
-                {dragging ? 'Let go to send them' : 'Drop files here'}
+            <p className="text-[20px] leading-tight font-bold">
+                {dragging ? (
+                    'Let go to send them'
+                ) : (
+                    <>
+                        <span className="pointer-coarse:hidden">
+                            Drop files anywhere
+                        </span>
+                        <span className="hidden pointer-coarse:inline">
+                            Pick files from this device
+                        </span>
+                    </>
+                )}
             </p>
-            <span className="text-muted-foreground">or</span>
             <Button
                 type="button"
                 size="lg"
@@ -105,6 +115,7 @@ export function DropZone({
                 multiple
                 className="sr-only"
                 tabIndex={-1}
+                aria-label="Choose files"
                 onChange={(event) => {
                     const files = Array.from(event.target.files ?? []);
 

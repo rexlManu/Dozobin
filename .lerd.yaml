@@ -1,0 +1,55 @@
+domains:
+  - dozobin
+php_version: "8.5"
+node_version: "24"
+secured: true
+services:
+  - mailpit
+  - mariadb-11-8
+workers:
+  - queue
+  - reverb
+  - scans
+  - schedule
+  - vite
+custom_workers:
+  queue:
+    label: Default queue
+    command: php artisan queue:work database --queue=default --sleep=1 --tries=3 --timeout=300
+    restart: always
+    per_worktree: true
+  scans:
+    label: File scans
+    command: php artisan queue:work database --queue=scans --sleep=1 --tries=4 --timeout=300
+    restart: always
+    per_worktree: true
+  schedule:
+    label: Scheduler
+    command: php artisan schedule:work
+    restart: always
+    per_worktree: true
+  vite:
+    label: Vite
+    command: sh -c 'test -x ~/.local/lib/sora/lerd-vite && exec ~/.local/lib/sora/lerd-vite 24 || exec pnpm run dev'
+    restart: on-failure
+    check:
+      file: node_modules/vite
+    dev_server:
+      tool: vite
+    health:
+      url_file: public/hot
+    host: true
+    per_worktree: true
+    replaces_build: true
+app_url: https://dozobin.test
+env_overrides:
+  APP_ENV: local
+  APP_URL: '{{scheme}}://{{domain}}'
+  CACHE_STORE: database
+  DB_QUEUE_RETRY_AFTER: "360"
+  FILESYSTEM_DISK: local
+  QUEUE_CONNECTION: database
+  REDIS_PREFIX: '{{domain}}:'
+  SESSION_COOKIE: '{{site}}_session'
+  SESSION_DOMAIN: ""
+  SESSION_DRIVER: file

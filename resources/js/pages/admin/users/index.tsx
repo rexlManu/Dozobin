@@ -17,14 +17,15 @@ import {
     useReactTable,
 } from '@tanstack/react-table';
 import type { SortingState } from '@tanstack/react-table';
-import { useCallback, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
-import { AdminLayout, AdminPageHead } from '@/components/admin-layout';
+import { AdminLayout } from '@/components/admin-layout';
 import {
     GuardedItem,
-    RoleChip,
-    StatusChip,
+    RoleLabel,
+    StatusLabel,
     UsageBar,
+    UsageText,
     useUserActions,
 } from '@/components/admin-user-controls';
 import { AppProviders } from '@/components/app-providers';
@@ -32,7 +33,6 @@ import { DataTable } from '@/components/data-table';
 import { InlineSelect } from '@/components/inline-select';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -49,7 +49,7 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { useNow } from '@/hooks/use-now';
-import { initials, relativeTime } from '@/lib/format';
+import { formatBytes, initials, relativeTime } from '@/lib/format';
 import { Link } from '@/lib/navigation';
 import { countSharesByOwner } from '@/lib/share-display';
 import type { Account, Share } from '@/lib/types';
@@ -59,13 +59,18 @@ const GB = 1024 ** 3;
 const QUOTA_PRESETS = [1, 2, 5, 6, 10, 25, 50].map((gb) => gb * GB).concat(0);
 
 function quotaLabel(bytes: number): string {
-    return bytes === 0
-        ? 'Unlimited'
+    if (bytes === 0) {
+        return 'Unlimited';
+    }
+
+    // A quota below 1 GB would round to "0 GB", which means unlimited here.
+    return bytes < GB
+        ? formatBytes(bytes)
         : `${Math.round((bytes / GB) * 10) / 10} GB`;
 }
 
 /**
- * Quota as a row-level control. Presets only — an account needing an arbitrary
+ * Quota as a row-level control. Presets only: an account needing an arbitrary
  * number is a deliberate act, and that lives on the detail page with a text
  * field. Whatever the account already has is always in the list, so opening the
  * menu can never quietly offer to change something you did not ask about.
@@ -108,7 +113,158 @@ function matchesStorage(
     }
 }
 
-/** A menu entry the guardrails have refused, which says so rather than vanishing. */
+type UserActions = ReturnType<typeof useUserActions>;
+
+/*
+  The controls of one row. The table and the phone rows draw the same ones, so
+  they live outside both.
+*/
+function RoleSelect({
+    account,
+    actions,
+}: {
+    account: Account;
+    actions: UserActions;
+}) {
+    return (
+        <InlineSelect
+            label={`Role for ${account.name}`}
+            value={account.role}
+            onChange={(next) =>
+                next !== account.role && actions.toggleRole(account)
+            }
+            disabledReason={actions.guardCopy(account.id, {
+                role: account.role === 'admin' ? 'member' : 'admin',
+            })}
+            options={[
+                { value: 'member', label: 'Member' },
+                { value: 'admin', label: 'Admin' },
+            ]}
+        >
+            <RoleLabel role={account.role} />
+        </InlineSelect>
+    );
+}
+
+function StatusSelect({
+    account,
+    actions,
+    now,
+}: {
+    account: Account;
+    actions: UserActions;
+    now: number;
+}) {
+    return (
+        <InlineSelect
+            label={`Status for ${account.name}`}
+            value={account.status}
+            onChange={(next) =>
+                next !== account.status && actions.toggleStatus(account)
+            }
+            disabledReason={actions.guardCopy(account.id, {
+                status: account.status === 'active' ? 'suspended' : 'active',
+            })}
+            options={[
+                { value: 'active', label: 'Active' },
+                { value: 'suspended', label: 'Suspended' },
+            ]}
+        >
+            <StatusLabel account={account} now={now} />
+        </InlineSelect>
+    );
+}
+
+function QuotaSelect({
+    account,
+    children,
+}: {
+    account: Account;
+    children: React.ReactNode;
+}) {
+    return (
+        <InlineSelect
+            label={`Quota for ${account.name}`}
+            value={String(account.storageLimit)}
+            options={quotaOptions(account.storageLimit)}
+            onChange={(next) => {
+                router.patch(
+                    `/admin/users/${account.id}`,
+                    { storage_limit: Number(next) },
+                    { preserveScroll: true },
+                );
+                toast(
+                    `Quota for ${account.name} set to ${quotaLabel(Number(next))}`,
+                );
+            }}
+        >
+            {children}
+        </InlineSelect>
+    );
+}
+
+function UserMenu({
+    account,
+    actions,
+}: {
+    account: Account;
+    actions: UserActions;
+}) {
+    return (
+        <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+                <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    aria-label={`Actions for ${account.name}`}
+                >
+                    <DotsThree weight="bold" />
+                </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-52">
+                <DropdownMenuItem asChild>
+                    <Link to={`/admin/users/${account.id}`}>Open user</Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => actions.impersonate(account)}>
+                    <Eye /> View as
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <GuardedItem
+                    reason={actions.guard(account.id, {
+                        role: account.role === 'admin' ? 'member' : 'admin',
+                    })}
+                    onSelect={() => actions.toggleRole(account)}
+                >
+                    <ShieldCheck />
+                    {account.role === 'admin'
+                        ? 'Make member'
+                        : 'Make administrator'}
+                </GuardedItem>
+                <GuardedItem
+                    reason={actions.guard(account.id, {
+                        status:
+                            account.status === 'active'
+                                ? 'suspended'
+                                : 'active',
+                    })}
+                    onSelect={() => actions.toggleStatus(account)}
+                >
+                    <Prohibit />
+                    {account.status === 'active' ? 'Suspend' : 'Reactivate'}
+                </GuardedItem>
+                <DropdownMenuSeparator />
+                <GuardedItem
+                    variant="destructive"
+                    reason={actions.guard(account.id, { deleted: true })}
+                    onSelect={() => void actions.deleteOne(account)}
+                >
+                    <Trash /> Delete account
+                </GuardedItem>
+            </DropdownMenuContent>
+        </DropdownMenu>
+    );
+}
+
 function AdminUsersContent({
     accounts,
     shares,
@@ -117,25 +273,7 @@ function AdminUsersContent({
     shares: Share[];
 }) {
     const now = useNow(30_000);
-    const {
-        guard,
-        guardCopy,
-        toggleRole,
-        toggleStatus,
-        deleteOne,
-        impersonate,
-        dialog,
-    } = useUserActions(accounts, shares);
-
-    const setQuota = useCallback(
-        (accountId: string, storageLimit: number) =>
-            router.patch(
-                `/admin/users/${accountId}`,
-                { storage_limit: storageLimit },
-                { preserveScroll: true },
-            ),
-        [],
-    );
+    const actions = useUserActions(accounts, shares);
 
     const [query, setQuery] = useState('');
     const [roleOnly, setRoleOnly] = useState<RoleFilter>('any');
@@ -144,7 +282,6 @@ function AdminUsersContent({
     const [sorting, setSorting] = useState<SortingState>([
         { id: 'createdAt', desc: true },
     ]);
-    const [selection, setSelection] = useState({});
 
     const counts = useMemo(() => countSharesByOwner(shares), [shares]);
 
@@ -163,26 +300,6 @@ function AdminUsersContent({
         const col = createColumnHelper<Account>();
 
         return [
-            col.display({
-                id: 'select',
-                header: ({ table }) => (
-                    <Checkbox
-                        aria-label="Select everyone on this page"
-                        checked={table.getIsAllPageRowsSelected()}
-                        onCheckedChange={(v) =>
-                            table.toggleAllPageRowsSelected(v === true)
-                        }
-                    />
-                ),
-                cell: ({ row }) => (
-                    <Checkbox
-                        aria-label={`Select ${row.original.name}`}
-                        checked={row.getIsSelected()}
-                        onCheckedChange={(v) => row.toggleSelected(v === true)}
-                    />
-                ),
-                meta: { className: 'w-8' },
-            }),
             col.accessor('name', {
                 header: 'User',
                 cell: ({ row }) => (
@@ -212,59 +329,19 @@ function AdminUsersContent({
             }),
             col.accessor('role', {
                 header: 'Role',
-                cell: ({ row }) => {
-                    const account = row.original;
-
-                    return (
-                        <InlineSelect
-                            label={`Role for ${account.name}`}
-                            value={account.role}
-                            onChange={(next) =>
-                                next !== account.role && toggleRole(account)
-                            }
-                            disabledReason={guardCopy(account.id, {
-                                role:
-                                    account.role === 'admin'
-                                        ? 'member'
-                                        : 'admin',
-                            })}
-                            options={[
-                                { value: 'member', label: 'Member' },
-                                { value: 'admin', label: 'Admin' },
-                            ]}
-                        >
-                            <RoleChip role={account.role} />
-                        </InlineSelect>
-                    );
-                },
+                cell: ({ row }) => (
+                    <RoleSelect account={row.original} actions={actions} />
+                ),
             }),
             col.accessor('status', {
                 header: 'Status',
-                cell: ({ row }) => {
-                    const account = row.original;
-
-                    return (
-                        <InlineSelect
-                            label={`Status for ${account.name}`}
-                            value={account.status}
-                            onChange={(next) =>
-                                next !== account.status && toggleStatus(account)
-                            }
-                            disabledReason={guardCopy(account.id, {
-                                status:
-                                    account.status === 'active'
-                                        ? 'suspended'
-                                        : 'active',
-                            })}
-                            options={[
-                                { value: 'active', label: 'Active' },
-                                { value: 'suspended', label: 'Suspended' },
-                            ]}
-                        >
-                            <StatusChip account={account} now={now} />
-                        </InlineSelect>
-                    );
-                },
+                cell: ({ row }) => (
+                    <StatusSelect
+                        account={row.original}
+                        actions={actions}
+                        now={now}
+                    />
+                ),
             }),
             // Sorts on the ratio, not the bytes: 1.99 of 2 GB matters more than 9 of 50.
             col.accessor(
@@ -273,25 +350,11 @@ function AdminUsersContent({
                 {
                     id: 'usage',
                     header: 'Usage',
-                    cell: ({ row }) => {
-                        const account = row.original;
-
-                        return (
-                            <InlineSelect
-                                label={`Quota for ${account.name}`}
-                                value={String(account.storageLimit)}
-                                options={quotaOptions(account.storageLimit)}
-                                onChange={(next) => {
-                                    setQuota(account.id, Number(next));
-                                    toast(
-                                        `Quota for ${account.name} set to ${quotaLabel(Number(next))}`,
-                                    );
-                                }}
-                            >
-                                <UsageBar account={account} />
-                            </InlineSelect>
-                        );
-                    },
+                    cell: ({ row }) => (
+                        <QuotaSelect account={row.original}>
+                            <UsageBar account={row.original} />
+                        </QuotaSelect>
+                    ),
                 },
             ),
             col.accessor((a) => counts[a.id] ?? 0, {
@@ -316,103 +379,24 @@ function AdminUsersContent({
             col.display({
                 id: 'actions',
                 header: '',
-                cell: ({ row }) => {
-                    const account = row.original;
-
-                    return (
-                        <div className="flex justify-end">
-                            <DropdownMenu>
-                                <DropdownMenuTrigger asChild>
-                                    <Button
-                                        variant="ghost"
-                                        size="icon-sm"
-                                        aria-label={`Actions for ${account.name}`}
-                                    >
-                                        <DotsThree weight="bold" />
-                                    </Button>
-                                </DropdownMenuTrigger>
-                                <DropdownMenuContent
-                                    align="end"
-                                    className="w-52"
-                                >
-                                    <DropdownMenuItem asChild>
-                                        <Link to={`/admin/users/${account.id}`}>
-                                            Open user
-                                        </Link>
-                                    </DropdownMenuItem>
-                                    <DropdownMenuItem
-                                        onSelect={() => impersonate(account)}
-                                    >
-                                        <Eye /> View as
-                                    </DropdownMenuItem>
-                                    <DropdownMenuSeparator />
-                                    <GuardedItem
-                                        reason={guard(account.id, {
-                                            role:
-                                                account.role === 'admin'
-                                                    ? 'member'
-                                                    : 'admin',
-                                        })}
-                                        onSelect={() => toggleRole(account)}
-                                    >
-                                        <ShieldCheck />
-                                        {account.role === 'admin'
-                                            ? 'Make member'
-                                            : 'Make administrator'}
-                                    </GuardedItem>
-                                    <GuardedItem
-                                        reason={guard(account.id, {
-                                            status:
-                                                account.status === 'active'
-                                                    ? 'suspended'
-                                                    : 'active',
-                                        })}
-                                        onSelect={() => toggleStatus(account)}
-                                    >
-                                        <Prohibit />
-                                        {account.status === 'active'
-                                            ? 'Suspend'
-                                            : 'Reactivate'}
-                                    </GuardedItem>
-                                    <DropdownMenuSeparator />
-                                    <GuardedItem
-                                        variant="destructive"
-                                        reason={guard(account.id, {
-                                            deleted: true,
-                                        })}
-                                        onSelect={() => void deleteOne(account)}
-                                    >
-                                        <Trash /> Delete account
-                                    </GuardedItem>
-                                </DropdownMenuContent>
-                            </DropdownMenu>
-                        </div>
-                    );
-                },
+                cell: ({ row }) => (
+                    <div className="flex justify-end">
+                        <UserMenu account={row.original} actions={actions} />
+                    </div>
+                ),
                 meta: { className: 'w-10' },
             }),
         ];
-    }, [
-        counts,
-        guard,
-        guardCopy,
-        toggleRole,
-        toggleStatus,
-        deleteOne,
-        impersonate,
-        setQuota,
-        now,
-    ]);
+    }, [counts, actions, now]);
 
     // React Compiler intentionally leaves TanStack Table's mutable adapter alone.
     // eslint-disable-next-line react-hooks/incompatible-library
     const table = useReactTable({
         data,
         columns,
-        state: { sorting, globalFilter: query, rowSelection: selection },
+        state: { sorting, globalFilter: query },
         onSortingChange: setSorting,
         onGlobalFilterChange: setQuery,
-        onRowSelectionChange: setSelection,
         getRowId: (row) => row.id,
         globalFilterFn: (row, _id, value) => {
             const needle = String(value).toLowerCase();
@@ -440,10 +424,13 @@ function AdminUsersContent({
 
     return (
         <>
-            <AdminPageHead
-                title="Users"
-                description={`${accounts.length} ${accounts.length === 1 ? 'account' : 'accounts'}, ${admins} ${admins === 1 ? 'administrator' : 'administrators'}${suspended > 0 ? `, ${suspended} suspended` : ''}.`}
-            />
+            <h2 className="sr-only">Users</h2>
+            <p className="text-[14px] text-muted-foreground">
+                {accounts.length}{' '}
+                {accounts.length === 1 ? 'account' : 'accounts'}, {admins}{' '}
+                {admins === 1 ? 'administrator' : 'administrators'}
+                {suspended > 0 && `, ${suspended} suspended`}
+            </p>
             <DataTable
                 table={table}
                 unit="user"
@@ -454,152 +441,51 @@ function AdminUsersContent({
 
                     return (
                         <div className="flex items-start gap-3">
-                            <Checkbox
-                                aria-label={`Select ${account.name}`}
-                                className="mt-2 shrink-0"
-                                checked={row.getIsSelected()}
-                                onCheckedChange={(v) =>
-                                    row.toggleSelected(v === true)
-                                }
-                            />
-                            <div className="grid min-w-0 flex-1 gap-2">
-                                <Link
-                                    to={`/admin/users/${account.id}`}
-                                    className="flex min-w-0 items-center gap-3"
-                                >
-                                    <Avatar className="size-9 shrink-0">
-                                        <AvatarImage
-                                            src={account.avatarSrc}
-                                            alt=""
-                                        />
-                                        <AvatarFallback className="text-[12px]">
-                                            {initials(account.name)}
-                                        </AvatarFallback>
-                                    </Avatar>
-                                    <span className="min-w-0">
-                                        <span className="block truncate font-bold">
-                                            {account.name}
-                                        </span>
-                                        <span className="block truncate text-[13px] text-muted-foreground">
-                                            {account.email} ·{' '}
-                                            {counts[account.id] ?? 0} shares
-                                        </span>
-                                    </span>
-                                </Link>
-
-                                <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-                                    <InlineSelect
-                                        label={`Role for ${account.name}`}
-                                        value={account.role}
-                                        onChange={(next) =>
-                                            next !== account.role &&
-                                            toggleRole(account)
-                                        }
-                                        disabledReason={guardCopy(account.id, {
-                                            role:
-                                                account.role === 'admin'
-                                                    ? 'member'
-                                                    : 'admin',
-                                        })}
-                                        options={[
-                                            {
-                                                value: 'member',
-                                                label: 'Member',
-                                            },
-                                            { value: 'admin', label: 'Admin' },
-                                        ]}
+                            <div className="min-w-0 flex-1">
+                                <div className="flex items-start gap-2">
+                                    <Link
+                                        to={`/admin/users/${account.id}`}
+                                        className="flex min-w-0 flex-1 items-center gap-3"
                                     >
-                                        <RoleChip role={account.role} />
-                                    </InlineSelect>
-                                    <InlineSelect
-                                        label={`Status for ${account.name}`}
-                                        value={account.status}
-                                        onChange={(next) =>
-                                            next !== account.status &&
-                                            toggleStatus(account)
-                                        }
-                                        disabledReason={guardCopy(account.id, {
-                                            status:
-                                                account.status === 'active'
-                                                    ? 'suspended'
-                                                    : 'active',
-                                        })}
-                                        options={[
-                                            {
-                                                value: 'active',
-                                                label: 'Active',
-                                            },
-                                            {
-                                                value: 'suspended',
-                                                label: 'Suspended',
-                                            },
-                                        ]}
-                                    >
-                                        <StatusChip
-                                            account={account}
-                                            now={now}
-                                        />
-                                    </InlineSelect>
-                                    <div className="basis-full">
-                                        <InlineSelect
-                                            label={`Quota for ${account.name}`}
-                                            value={String(account.storageLimit)}
-                                            options={quotaOptions(
-                                                account.storageLimit,
-                                            )}
-                                            onChange={(next) => {
-                                                setQuota(
-                                                    account.id,
-                                                    Number(next),
-                                                );
-                                                toast(
-                                                    `Quota for ${account.name} set to ${quotaLabel(Number(next))}`,
-                                                );
-                                            }}
-                                        >
-                                            <UsageBar account={account} />
-                                        </InlineSelect>
-                                    </div>
+                                        <Avatar className="size-9 shrink-0">
+                                            <AvatarImage
+                                                src={account.avatarSrc}
+                                                alt=""
+                                            />
+                                            <AvatarFallback className="text-[12px]">
+                                                {initials(account.name)}
+                                            </AvatarFallback>
+                                        </Avatar>
+                                        <span className="min-w-0">
+                                            <span className="block truncate font-bold">
+                                                {account.name}
+                                            </span>
+                                            <span className="block truncate text-[13px] text-muted-foreground">
+                                                {account.email} ·{' '}
+                                                {counts[account.id] ?? 0} shares
+                                            </span>
+                                        </span>
+                                    </Link>
+                                    <UserMenu
+                                        account={account}
+                                        actions={actions}
+                                    />
+                                </div>
+                                <div className="mt-1.5 flex flex-wrap items-center gap-x-4">
+                                    <RoleSelect
+                                        account={account}
+                                        actions={actions}
+                                    />
+                                    <StatusSelect
+                                        account={account}
+                                        actions={actions}
+                                        now={now}
+                                    />
+                                    <QuotaSelect account={account}>
+                                        <UsageText account={account} />
+                                    </QuotaSelect>
                                 </div>
                             </div>
-
-                            <DropdownMenu>
-                                <DropdownMenuTrigger asChild>
-                                    <Button
-                                        variant="ghost"
-                                        size="icon-sm"
-                                        className="shrink-0"
-                                        aria-label={`Actions for ${account.name}`}
-                                    >
-                                        <DotsThree weight="bold" />
-                                    </Button>
-                                </DropdownMenuTrigger>
-                                <DropdownMenuContent
-                                    align="end"
-                                    className="w-52"
-                                >
-                                    <DropdownMenuItem asChild>
-                                        <Link to={`/admin/users/${account.id}`}>
-                                            Open user
-                                        </Link>
-                                    </DropdownMenuItem>
-                                    <DropdownMenuItem
-                                        onSelect={() => impersonate(account)}
-                                    >
-                                        <Eye /> View as
-                                    </DropdownMenuItem>
-                                    <DropdownMenuSeparator />
-                                    <GuardedItem
-                                        variant="destructive"
-                                        reason={guard(account.id, {
-                                            deleted: true,
-                                        })}
-                                        onSelect={() => void deleteOne(account)}
-                                    >
-                                        <Trash /> Delete account
-                                    </GuardedItem>
-                                </DropdownMenuContent>
-                            </DropdownMenu>
                         </div>
                     );
                 }}
@@ -626,9 +512,8 @@ function AdminUsersContent({
                                 </Button>
                             )}
                         </div>
-                        {/* Three questions rather than one list of mixed ones: a chip row
-                that mixes roles with states makes "Admins" and "Suspended" look
-                mutually exclusive when they are not. */}
+                        {/* Three questions rather than one mixed list, because
+                            "Admins" and "Suspended" do not exclude each other. */}
                         <div className="flex flex-wrap items-center gap-2">
                             <Select
                                 value={roleOnly}
@@ -733,7 +618,7 @@ function AdminUsersContent({
                     </>
                 }
             />
-            {dialog}
+            {actions.dialog}
         </>
     );
 }

@@ -8,8 +8,9 @@ export interface ChipOption<T extends string> {
 }
 
 /**
- * A row of soft choice chips; the pressed one glows in lamplight. Used for
- * small single choices such as expiry, password on or off, and list filters.
+ * A row of choice chips; the pressed one turns lavender, like everything
+ * selected. Used for small single choices such as expiry, password on or off,
+ * and list filters.
  */
 export function ChipGroup<T extends string>({
     label,
@@ -39,9 +40,9 @@ export function ChipGroup<T extends string>({
                     title={option.disabledReason}
                     onClick={() => onChange(option.value)}
                     className={cn(
-                        'inline-flex h-9 items-center rounded-[13px] border-[1.5px] px-3.5 text-[14px] font-bold transition-[transform,color,border-color] duration-200 ease-bounce disabled:cursor-not-allowed disabled:opacity-35',
+                        'inline-flex h-9 items-center rounded-md border px-3 text-[14px] font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-35',
                         value === option.value
-                            ? '-translate-y-px border-lamp bg-lamp text-warn-foreground'
+                            ? 'border-lavender/60 bg-lavender-soft text-foreground'
                             : 'border-border text-muted-foreground enabled:hover:border-border-strong enabled:hover:text-foreground',
                     )}
                 >

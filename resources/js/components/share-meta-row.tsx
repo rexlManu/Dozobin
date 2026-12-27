@@ -7,9 +7,9 @@ export function ShareMetaRow({
     children: React.ReactNode;
 }) {
     return (
-        <div className="grid grid-cols-[96px_minmax(0,1fr)] items-baseline gap-3 py-1">
-            <dt className="text-[13px] text-muted-foreground">{label}</dt>
-            <dd className="min-w-0 break-words">{children}</dd>
+        <div className="grid grid-cols-[5.5rem_minmax(0,1fr)] items-baseline gap-3 text-[14px]">
+            <dt className="text-muted-foreground">{label}</dt>
+            <dd className="min-w-0 break-words *:align-top">{children}</dd>
         </div>
     );
 }

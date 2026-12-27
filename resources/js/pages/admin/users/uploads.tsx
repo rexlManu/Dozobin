@@ -1,5 +1,5 @@
 import { ArrowLeft } from '@phosphor-icons/react';
-import { AdminLayout, AdminPageHead } from '@/components/admin-layout';
+import { AdminLayout } from '@/components/admin-layout';
 import { AdminUploadsExplorer } from '@/components/admin-uploads-explorer';
 import { AppProviders } from '@/components/app-providers';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -33,7 +33,9 @@ export default function AdminUserUploadsPage({
                                 {initials(account.name)}
                             </AvatarFallback>
                         </Avatar>
-                        <AdminPageHead title={`Uploads by ${account.name}`} />
+                        <h2 className="text-[18px] font-bold">
+                            Uploads by {account.name}
+                        </h2>
                     </div>
                 </div>
                 <AdminUploadsExplorer

@@ -9,25 +9,27 @@ Dōzobin is a self-hosted workspace for unlisted File Shares, Pastes, and tempor
 
 - Backend: PHP 8.5+, Laravel 13, Eloquent, Pest 4, PHPStan/Larastan level 7, and Laravel Pint.
 - Frontend: TypeScript, React 19, Inertia 3, Vite 8, Tailwind CSS 4, and Vitest.
-- Local environment: DDEV with MariaDB, Node.js 24, and pnpm 10.
+- Local environment: Lerd with PHP 8.5, shared MariaDB 11.8 and Mailpit services, and host Node.js 24 with pnpm 10.
 - Production: the repository Docker image or an equivalent PHP deployment, with MariaDB or another Laravel-supported database.
 
 Read `CONTEXT.md` before naming or changing domain concepts. It defines terms such as File Share, Paste, Transfer Session, Member, Guest, Payload, and File Store. Record durable architecture decisions under `docs/adr/`.
 
 ## Initial setup
 
-Run the project through DDEV:
+Use Lerd for PHP, Composer, Artisan, and project services. Run Node.js and pnpm on the host through mise. Use the pnpm version pinned in `package.json` for JavaScript dependencies and one-off frontend tools.
 
-```sh
-ddev start
-ddev exec composer setup
-```
+For a new parent checkout:
 
-`composer setup` installs the locked PHP and frontend dependencies, creates `.env` when missing, generates `APP_KEY`, applies migrations, and builds the frontend. It is an initial bootstrap command, not a routine validation command.
+1. Discover registered sites with the Lerd MCP `site` tool, action `list`. Link the parent checkout if it is not registered.
+2. Install locked PHP dependencies with `lerd composer install`. Install locked frontend dependencies with host `pnpm install --frozen-lockfile`.
+3. Select `mariadb-11-8` with the Lerd MCP `db` tool, action `set`. Run `env` action `setup`. Then run `framework` action `setup` to apply migrations and create storage links.
+4. Open the registered primary URL and complete the installation wizard when the database has no installed settings.
 
-Open the DDEV primary URL and complete the installation wizard when the database has no installed settings. DDEV already supervises Vite, the `default` and `scans` queue workers, and the Laravel scheduler. Do not start duplicate development servers, workers, or schedulers.
+Keep local queues and cache in the database, and use file sessions. Let Lerd supervise Vite, separate `default` and `scans` queue workers, and the Laravel scheduler. Inspect workers with the Lerd MCP `worker` tool, action `list`, before starting a worker. Do not start duplicate development servers, workers, or schedulers.
 
-Run PHP, Composer, Artisan, and frontend commands inside DDEV. Use pnpm exclusively for JavaScript packages and one-off frontend tools; do not use npm, Yarn, or Bun.
+The `default` worker uses `--sleep=1 --tries=3 --timeout=300`. The `scans` worker uses `--sleep=1 --tries=4 --timeout=300`. Set `DB_QUEUE_RETRY_AFTER` above the worker timeout so a running job is not dispatched twice.
+
+Create Git worktrees with the Lerd MCP `worktree` tool, action `add`. Reuse the shared MariaDB and Mailpit services, but give each worktree an isolated database with `db: clone-main` or `db: empty`. Wait for `ready: true` before running project tools. Database queues and cache then use the worktree database. Keep file sessions and a separate session cookie for each checkout.
 
 ## Development workflow
 
@@ -38,7 +40,7 @@ Run PHP, Composer, Artisan, and frontend commands inside DDEV. Use pnpm exclusiv
 - Keep Inertia pages in `resources/js/pages`, reusable UI in `resources/js/components`, shared TypeScript types in `resources/js/types` or `resources/js/lib/types.ts`, and browser state outside page components only when it is genuinely shared.
 - Preserve strict TypeScript types. Do not use `any` unless no accurate type can be expressed.
 - Wayfinder output under `resources/js/actions`, `resources/js/routes`, and `resources/js/wayfinder` is generated and gitignored. Do not hand-edit or commit it.
-- Do not run a development server or production build unless the task specifically requires it. The DDEV services are already running during normal agent work.
+- Do not run a development server or production build unless the task specifically requires it. Use the existing Lerd workers during normal agent work.
 
 ## File Store and release boundaries
 
@@ -55,26 +57,29 @@ The application only reports updates; it never pulls images, mounts the Docker s
 
 ## Tests and validation
 
-Run the same complete check as CI before handing off a substantial change:
+Before handing off a substantial change, run the frontend checks on the host and the PHP checks through Lerd:
 
 ```sh
-ddev exec composer ci:check
+pnpm run lint:check
+pnpm run format:check
+pnpm run types:check
+lerd composer test
 ```
 
-That command checks ESLint, Prettier, TypeScript, Pint, PHPStan, and the Pest suite. Use narrower commands while iterating:
+These commands check ESLint, Prettier, TypeScript, Pint, PHPStan, and the Pest suite. Run frontend tests for frontend behavior changes. Use narrower commands while iterating:
 
 ```sh
-ddev exec php artisan test tests/Feature/ShareManagementTest.php
-ddev exec php artisan test --filter="test name"
-ddev exec pnpm run test:frontend
-ddev exec vendor/bin/phpstan analyse
-ddev exec vendor/bin/pint --test
-ddev exec pnpm run lint:check
-ddev exec pnpm run format:check
-ddev exec pnpm run types:check
+lerd php artisan test tests/Feature/ShareManagementTest.php
+lerd php artisan test --filter="test name"
+pnpm run test:frontend
+lerd php vendor/bin/phpstan analyse
+lerd php vendor/bin/pint --test
+pnpm run lint:check
+pnpm run format:check
+pnpm run types:check
 ```
 
-Add or update a Pest regression test for backend behavior. Frontend behavior belongs in colocated `*.test.ts` or `*.test.tsx` files where practical. Tests use factories and Laravel's database helpers; never depend on existing local data or live external services. Fake GitHub, mail, storage, queues, and other network or infrastructure boundaries.
+Add or update a Pest regression test for backend behavior. Frontend behavior belongs in colocated `*.test.ts` or `*.test.tsx` files where practical. Pest uses the in-memory SQLite database configured in `phpunit.xml`. Never point tests at a checkout's application database. Tests use factories and Laravel's database helpers; never depend on existing local data or live external services. Fake GitHub, mail, storage, queues, and other network or infrastructure boundaries.
 
 ## Security and data handling
 
@@ -96,10 +101,10 @@ The workflow in `.github/workflows/release.yml` publishes stable `vMAJOR.MINOR.P
 Laravel Boost generates the root `AGENTS.md`. Do not make durable project-specific edits directly in that generated file. Update files under `.ai/guidelines/`, then regenerate Boost's agent guidance with:
 
 ```sh
-ddev exec php artisan boost:install
+lerd php artisan boost:install
 ```
 
-The Codex MCP server must also run inside DDEV. Keep `.codex/config.toml` configured with command `ddev` and arguments `exec`, `php`, `artisan`, and `boost:mcp`. After regenerating MCP configuration with Boost, verify that it did not revert to host PHP.
+Run the Boost MCP server through Lerd. Keep `.codex/config.toml` and `.mcp.json` configured with command `lerd` and arguments `php`, `artisan`, and `boost:mcp`. After regenerating MCP configuration with Boost, verify that both launchers still use Lerd.
 
 === foundation rules ===
 
