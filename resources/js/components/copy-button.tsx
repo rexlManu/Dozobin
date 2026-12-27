@@ -51,6 +51,8 @@ export function CopyButton({
 
     useEffect(() => () => window.clearTimeout(timer.current), []);
 
+    // On the filled sakura button a colored icon would vanish, so it stays ink.
+    const filled = variant === 'default';
     const isIcon = typeof size === 'string' && size.startsWith('icon');
     const stateLabel =
         state === 'copied'
@@ -76,9 +78,12 @@ export function CopyButton({
             {...rest}
         >
             {state === 'copied' ? (
-                <Check weight="bold" className="text-primary" />
+                <Check weight="bold" className={cn(!filled && 'text-mint')} />
             ) : state === 'failed' ? (
-                <WarningCircle weight="fill" className="text-destructive" />
+                <WarningCircle
+                    weight="fill"
+                    className={cn(!filled && 'text-destructive')}
+                />
             ) : (
                 <Copy />
             )}

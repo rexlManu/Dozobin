@@ -5,6 +5,7 @@ import {
     WarningCircle,
     XCircle,
 } from '@phosphor-icons/react';
+import { Tag } from '@/components/admin-layout';
 import { AppProviders } from '@/components/app-providers';
 import { InstallShell } from '@/components/install-shell';
 import { Button } from '@/components/ui/button';
@@ -24,31 +25,26 @@ function Verdict({
     const Icon = ok ? CheckCircle : WarningCircle;
 
     return (
-        <li className="flex items-start gap-3 rounded-[18px] bg-sunken px-4 py-3">
+        <li className="flex items-start gap-3 px-4 py-3">
             <Icon
                 weight="fill"
                 aria-hidden
                 className={cn(
-                    'mt-0.5 size-5 shrink-0',
+                    'mt-px size-5 shrink-0',
                     ok ? 'text-mint' : 'text-destructive',
                 )}
             />
             <div className="min-w-0 flex-1">
                 <p className="font-bold">{label}</p>
-                <p className="mt-0.5 text-[14px] text-muted-foreground">
+                <p className="mt-0.5 text-[13px] text-muted-foreground">
                     {detail}
                 </p>
             </div>
-            <span
-                className={cn(
-                    'shrink-0 rounded-[10px] px-2 py-0.5 text-[13px] font-bold',
-                    ok
-                        ? 'bg-mint-soft text-mint'
-                        : 'bg-destructive-soft text-destructive',
-                )}
-            >
-                {ok ? 'Met' : 'Not met'}
-            </span>
+            {ok ? (
+                <span className="sr-only">Met</span>
+            ) : (
+                <Tag tone="danger">Not met</Tag>
+            )}
         </li>
     );
 }
@@ -64,7 +60,7 @@ function ConnectionCard({ database }: { database: InstallDatabaseStatus }) {
             : `${database.host}:${database.port ?? ''} · ${database.database}`;
 
     return (
-        <div className="rounded-[20px] bg-sunken p-4">
+        <div className="rounded-lg bg-sunken p-4">
             <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
                 {database.connected ? (
                     <CheckCircle
@@ -94,7 +90,7 @@ function ConnectionCard({ database }: { database: InstallDatabaseStatus }) {
                 </p>
             </div>
 
-            <dl className="mt-3 grid gap-x-6 gap-y-2 text-[14px] sm:grid-cols-[7rem_minmax(0,1fr)]">
+            <dl className="mt-3 grid grid-cols-[6rem_minmax(0,1fr)] items-baseline gap-x-4 gap-y-2 text-[14px]">
                 <dt className="label-meta">Target</dt>
                 <dd className="font-mono text-[13px] break-all">
                     {target || 'Not set'}
@@ -112,7 +108,7 @@ function ConnectionCard({ database }: { database: InstallDatabaseStatus }) {
             </dl>
 
             {database.error !== null && (
-                <p className="mt-3 rounded-[14px] bg-background px-3.5 py-3 font-mono text-[13px] leading-relaxed break-all text-destructive">
+                <p className="mt-3 rounded-md bg-background px-3.5 py-3 font-mono text-[13px] leading-relaxed break-all text-destructive">
                     {database.error}
                 </p>
             )}
@@ -146,6 +142,20 @@ function DatabaseContent({
         >
             <ConnectionCard database={database} />
 
+            <section>
+                <h2 className="text-[18px] font-bold">Requirements</h2>
+                <ul className="mt-3 divide-y divide-border rounded-lg bg-sunken">
+                    {requirements.map((check) => (
+                        <Verdict
+                            key={check.label}
+                            ok={check.satisfied}
+                            label={check.label}
+                            detail={check.detail}
+                        />
+                    ))}
+                </ul>
+            </section>
+
             {failure !== undefined && (
                 <p className="flex items-start gap-2 text-[14px] font-bold text-destructive">
                     <WarningCircle
@@ -160,11 +170,13 @@ function DatabaseContent({
             <div className="flex flex-wrap items-center gap-2">
                 <Button
                     variant="outline"
+                    size="lg"
                     onClick={() => form.get('/install/database')}
                 >
                     <ArrowClockwise /> Check again
                 </Button>
                 <Button
+                    size="lg"
                     disabled={!database.connected || blocked || form.processing}
                     onClick={() =>
                         form.post('/install/database', {
@@ -181,20 +193,6 @@ function DatabaseContent({
                           }`}
                 </Button>
             </div>
-
-            <section>
-                <h2 className="text-[18px] font-bold">Requirements</h2>
-                <ul className="mt-3 grid gap-1.5">
-                    {requirements.map((check) => (
-                        <Verdict
-                            key={check.label}
-                            ok={check.satisfied}
-                            label={check.label}
-                            detail={check.detail}
-                        />
-                    ))}
-                </ul>
-            </section>
         </InstallShell>
     );
 }

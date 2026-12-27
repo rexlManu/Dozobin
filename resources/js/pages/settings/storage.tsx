@@ -19,42 +19,40 @@ function StorageContent() {
     return (
         <SettingsCard
             title="Storage"
-            description="The administrator sets your limit. You cannot raise it here."
+            description="The administrator sets your limit."
         >
             <div className="grid gap-3">
                 <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                    <p>
-                        <span className="text-[28px] leading-none font-bold">
+                    <p className="text-muted-foreground">
+                        <span className="text-[24px] leading-none font-bold text-foreground">
                             {formatBytes(account.storageUsed)}
                         </span>{' '}
-                        <span className="text-muted-foreground">
-                            of {formatBytes(account.storageLimit)}
-                        </span>
+                        of {formatBytes(account.storageLimit)}
                     </p>
                     <p
                         className={cn(
-                            'font-bold',
-                            tight ? 'text-destructive' : 'text-lamp',
+                            'text-[14px]',
+                            tight
+                                ? 'font-bold text-destructive'
+                                : 'text-muted-foreground',
                         )}
                     >
                         {Math.round(ratio * 1000) / 10}% used
                     </p>
                 </div>
-                <div className="h-3 overflow-hidden rounded-full bg-sunken ring-[1.5px] ring-border ring-inset">
+                <div className="h-2 overflow-hidden rounded-full bg-sunken">
                     <div
                         className={cn(
                             'h-full rounded-full',
-                            tight
-                                ? 'bg-destructive'
-                                : 'bg-linear-to-r from-lavender to-lamp',
+                            tight ? 'bg-destructive' : 'bg-lavender',
                         )}
                         style={{
-                            width: `${Math.min(100, Math.max(2, ratio * 100))}%`,
+                            width: `${Math.min(100, Math.max(1, ratio * 100))}%`,
                         }}
                     />
                 </div>
                 {tight && (
-                    <p className="flex items-start gap-2 text-[14px] font-bold text-destructive">
+                    <p className="flex items-start gap-2 text-[14px] text-destructive">
                         <WarningCircle
                             weight="fill"
                             className="mt-0.5 size-4 shrink-0"

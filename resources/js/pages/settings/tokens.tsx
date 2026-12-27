@@ -1,6 +1,7 @@
 import { router, usePage } from '@inertiajs/react';
 import { Plus } from '@phosphor-icons/react';
 import { useState } from 'react';
+import { Tag } from '@/components/admin-layout';
 import { AppProviders } from '@/components/app-providers';
 import { useConfirm } from '@/components/confirm-dialog';
 import { CopyButton } from '@/components/copy-button';
@@ -35,7 +36,7 @@ function TokensContent() {
                 description="A program uses a token to create File Shares for you. You see the full secret only once, when you create it."
             >
                 <form
-                    className="flex flex-wrap items-end gap-2"
+                    className="flex flex-col gap-3 sm:flex-row sm:items-end sm:gap-2"
                     onSubmit={(event) => {
                         event.preventDefault();
 
@@ -53,7 +54,7 @@ function TokensContent() {
                         );
                     }}
                 >
-                    <div className="flex min-w-[14rem] flex-1 flex-col gap-2">
+                    <div className="grid gap-2 sm:flex-1">
                         <Label htmlFor="token-name">New token name</Label>
                         <Input
                             id="token-name"
@@ -64,25 +65,23 @@ function TokensContent() {
                             }
                         />
                     </div>
-                    <Button type="submit" disabled={!tokenName.trim()}>
+                    <Button
+                        type="submit"
+                        className="max-sm:self-start"
+                        disabled={!tokenName.trim()}
+                    >
                         <Plus /> Create token
                     </Button>
                 </form>
 
                 {account.tokens.length === 0 ? (
-                    <p className="rounded-[20px] bg-sunken px-4 py-3 text-muted-foreground">
-                        No tokens yet.
+                    <p className="border-t border-border pt-5 text-[14px] text-muted-foreground">
+                        No tokens yet. Name one above to create it.
                     </p>
                 ) : (
-                    <ul className="grid gap-1.5">
+                    <ul className="divide-y divide-border border-t border-border">
                         {account.tokens.map((token) => (
-                            <li
-                                key={token.id}
-                                className={cn(
-                                    'rounded-[20px] bg-sunken py-3 pr-3 pl-4',
-                                    token.revoked && 'opacity-70',
-                                )}
-                            >
+                            <li key={token.id} className="py-4 last:pb-0">
                                 <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
                                     <div className="min-w-0 flex-1">
                                         <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -96,19 +95,16 @@ function TokensContent() {
                                                 {token.name}
                                             </span>
                                             {token.revoked && (
-                                                <span className="rounded-[10px] bg-destructive-soft px-2 py-0.5 text-[13px] font-bold text-destructive">
-                                                    Revoked
-                                                </span>
+                                                <Tag tone="muted">Revoked</Tag>
                                             )}
                                         </p>
-                                        <p className="mt-0.5 text-[14px] text-muted-foreground">
-                                            created{' '}
-                                            {formatDateTime(token.createdAt)} ·{' '}
-                                            {token.revoked
-                                                ? 'revoked'
-                                                : token.lastUsedAt
-                                                  ? `last used ${relativeTime(token.lastUsedAt, now)}`
-                                                  : 'never used'}
+                                        <p className="text-[13px] text-muted-foreground">
+                                            Created{' '}
+                                            {formatDateTime(token.createdAt)}
+                                            {!token.revoked &&
+                                                (token.lastUsedAt
+                                                    ? ` · last used ${relativeTime(token.lastUsedAt, now)}`
+                                                    : ' · never used')}
                                         </p>
                                     </div>
                                     {!token.revoked && (
@@ -152,7 +148,7 @@ function TokensContent() {
                                 </div>
 
                                 {!token.revoked && (
-                                    <p className="mt-2.5 mr-1 rounded-[12px] bg-background px-3 py-2 font-mono text-[13px] break-all">
+                                    <p className="mt-2.5 rounded-md bg-sunken px-3 py-2 font-mono text-[13px] break-all">
                                         {token.justCreated &&
                                         hiddenSecrets.has(token.id)
                                             ? maskApiToken(token.secret)
@@ -162,7 +158,7 @@ function TokensContent() {
 
                                 {token.justCreated &&
                                     !hiddenSecrets.has(token.id) && (
-                                        <div className="mt-2 mr-1 flex flex-wrap items-center gap-2 rounded-[16px] bg-warn-soft py-2 pr-2 pl-3">
+                                        <div className="mt-2 flex flex-wrap items-center gap-2 rounded-md bg-warn-soft py-2 pr-2 pl-3">
                                             <p className="mr-auto text-[14px] font-bold text-lamp">
                                                 Copy it now. Dōzobin will not
                                                 show it again.

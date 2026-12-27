@@ -1,78 +1,49 @@
-import { AdminCard, AdminLayout } from '@/components/admin-layout';
+import { AdminLayout, AdminPanel } from '@/components/admin-layout';
 import {
-    AdminSettingsField,
     AdminSettingsLayout,
+    AdminSettingsNumber,
     useAdminSettings,
 } from '@/components/admin-settings-layout';
 import { AppProviders } from '@/components/app-providers';
-import { Input } from '@/components/ui/input';
 import { Link } from '@/lib/navigation';
 
 function LimitsContent() {
     const { draft, setDraft, shown } = useAdminSettings();
 
     return (
-        <>
-            <AdminCard className="grid gap-6 sm:grid-cols-2">
-                <AdminSettingsField
-                    label="Default Member storage quota"
-                    hint="0 means no limit. Applies to new accounts."
-                    error={shown('defaultQuotaMb')}
-                >
-                    <div className="flex items-center gap-2">
-                        <Input
-                            type="number"
-                            min={0}
-                            value={draft.defaultQuotaMb}
-                            aria-invalid={Boolean(shown('defaultQuotaMb'))}
-                            onChange={(event) =>
-                                setDraft({
-                                    defaultQuotaMb: Number(event.target.value),
-                                })
-                            }
-                            className="w-[9rem]"
-                        />
-                        <span className="text-[14px] text-muted-foreground">
-                            MB
-                        </span>
-                    </div>
-                </AdminSettingsField>
-
-                <AdminSettingsField
-                    label="Maximum upload size"
-                    error={shown('maxUploadMb')}
-                >
-                    <div className="flex items-center gap-2">
-                        <Input
-                            type="number"
-                            min={1}
-                            value={draft.maxUploadMb}
-                            aria-invalid={Boolean(shown('maxUploadMb'))}
-                            onChange={(event) =>
-                                setDraft({
-                                    maxUploadMb: Number(event.target.value),
-                                })
-                            }
-                            className="w-[9rem]"
-                        />
-                        <span className="text-[14px] text-muted-foreground">
-                            MB per file
-                        </span>
-                    </div>
-                </AdminSettingsField>
-
-                <p className="text-[14px] text-muted-foreground sm:col-span-2">
-                    Set a quota for one person under{' '}
-                    <Link
-                        to="/admin/users"
-                        className="font-bold text-lavender underline underline-offset-4"
-                    >
-                        Users
-                    </Link>
-                    .
-                </p>
-            </AdminCard>
-        </>
+        <AdminPanel>
+            <AdminSettingsNumber
+                id="default-quota"
+                label="Default Member storage quota"
+                unit="MB"
+                hint={
+                    <>
+                        Applies to new accounts, and 0 means no limit. Set a
+                        quota for one person under{' '}
+                        <Link
+                            to="/admin/users"
+                            className="font-bold text-lavender underline underline-offset-4"
+                        >
+                            Users
+                        </Link>
+                        . Guest shares count against no quota.
+                    </>
+                }
+                error={shown('defaultQuotaMb')}
+                value={draft.defaultQuotaMb}
+                min={0}
+                onChange={(value) => setDraft({ defaultQuotaMb: value })}
+            />
+            <AdminSettingsNumber
+                id="max-upload"
+                label="Maximum upload size"
+                unit="MB per file"
+                error={shown('maxUploadMb')}
+                value={draft.maxUploadMb}
+                min={1}
+                onChange={(value) => setDraft({ maxUploadMb: value })}
+            />
+        </AdminPanel>
     );
 }
 

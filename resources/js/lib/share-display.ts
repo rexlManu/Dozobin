@@ -1,5 +1,6 @@
 import { LANGUAGES, fileCategory } from './detect';
 import type { FileCategory } from './detect';
+import { fileExtension } from './format';
 import type { Share } from './types';
 
 /**
@@ -30,9 +31,14 @@ export function shareSize(share: Share): number {
         : new TextEncoder().encode(share.body).length;
 }
 
+/** The format in one word. The extension wins, because a MIME type can be a sentence. */
 export function typeChip(share: Share): string {
     if (share.kind === 'file') {
-        return share.mime.split('/')[1]?.toUpperCase() ?? 'FILE';
+        return (
+            fileExtension(share.filename) ||
+            share.mime.split('/')[1] ||
+            'file'
+        ).toUpperCase();
     }
 
     if (share.pasteType === 'markdown') {

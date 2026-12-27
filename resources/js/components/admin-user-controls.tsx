@@ -10,6 +10,7 @@ import {
 } from '@/components/ui/tooltip';
 import { formatBytes, relativeTime } from '@/lib/format';
 import type { Account, AccountStatus, Share } from '@/lib/types';
+import { cn } from '@/lib/utils';
 import type { SharedPageProps } from '@/types';
 
 type GuardReason = 'self' | 'last-admin' | 'missing';
@@ -20,15 +21,17 @@ const GUARD_COPY: Record<GuardReason, string> = {
     missing: 'That account no longer exists.',
 };
 
-export function RoleChip({ role }: { role: Account['role'] }) {
+/** A role is a plain fact, so it is text and never a tag. */
+export function RoleLabel({ role }: { role: Account['role'] }) {
     return role === 'admin' ? (
-        <Tag tone="lavender">Admin</Tag>
+        <span className="font-bold">Admin</span>
     ) : (
-        <Tag tone="muted">Member</Tag>
+        <span className="text-muted-foreground">Member</span>
     );
 }
 
-export function StatusChip({
+/** Active is the normal case and stays quiet; only a suspension gets a tag. */
+export function StatusLabel({
     account,
     now,
 }: {
@@ -36,7 +39,7 @@ export function StatusChip({
     now: number;
 }) {
     if (account.status === 'active') {
-        return <Tag tone="mint">Active</Tag>;
+        return <span className="text-muted-foreground">Active</span>;
     }
 
     return (
@@ -53,26 +56,47 @@ export function StatusChip({
     );
 }
 
-export function UsageBar({ account }: { account: Account }) {
-    const unlimited = account.storageLimit === 0;
-    const ratio = unlimited
+/** How full the quota is, 0 to 1. An account without a quota is never full. */
+function usageRatio(account: Account): number {
+    return account.storageLimit === 0
         ? 0
         : Math.min(1, account.storageUsed / account.storageLimit);
+}
+
+/** "1.5 MB of 5.0 GB", in coral once the quota is nearly used up. */
+export function UsageText({ account }: { account: Account }) {
+    return (
+        <span
+            className={cn(
+                'text-[13px] font-bold whitespace-nowrap',
+                usageRatio(account) > 0.9 && 'text-destructive',
+            )}
+        >
+            {formatBytes(account.storageUsed)}
+            <span className="font-medium text-muted-foreground">
+                {' of '}
+                {account.storageLimit === 0
+                    ? 'no limit'
+                    : formatBytes(account.storageLimit)}
+            </span>
+        </span>
+    );
+}
+
+export function UsageBar({ account }: { account: Account }) {
+    const ratio = usageRatio(account);
 
     return (
         <div className="flex min-w-[8.5rem] flex-col gap-1.5 text-left">
-            <span className="text-[13px] font-bold whitespace-nowrap">
-                {formatBytes(account.storageUsed)}
-                <span className="font-medium text-muted-foreground">
-                    {' of '}
-                    {unlimited ? 'no limit' : formatBytes(account.storageLimit)}
-                </span>
-            </span>
-            <Meter ratio={ratio} full={ratio > 0.9} />
+            <UsageText account={account} />
+            {account.storageLimit > 0 && (
+                <Meter ratio={ratio} full={ratio > 0.9} />
+            )}
         </div>
     );
 }
 
+/** A menu entry the guardrails may refuse; it then says why rather than vanishing. */
 export function GuardedItem({
     reason,
     children,

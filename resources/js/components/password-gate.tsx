@@ -50,11 +50,11 @@ export function PasswordGate({
                     autoFocus
                     autoComplete="off"
                     placeholder="Password"
+                    required
                     aria-invalid={wrong}
                     aria-describedby={
                         wrong ? 'share-password-error' : undefined
                     }
-                    className="h-12 text-[18px] md:text-[18px]"
                     value={value}
                     onChange={(event) => {
                         setValue(event.target.value);
@@ -64,7 +64,7 @@ export function PasswordGate({
                 {wrong && (
                     <p
                         id="share-password-error"
-                        className="flex items-start gap-1.5 font-bold text-destructive"
+                        className="flex items-start gap-1.5 text-[14px] text-destructive"
                     >
                         <WarningCircle
                             weight="fill"
@@ -75,9 +75,7 @@ export function PasswordGate({
                             : 'That password did not fit. Check for a space at the end.'}
                     </p>
                 )}
-                <Button type="submit" size="lg" disabled={value.length === 0}>
-                    Open
-                </Button>
+                <Button type="submit">Open</Button>
             </form>
             <ExpiryLabel expiresAt={expiresAt} className="text-[13px]" />
         </StateNote>

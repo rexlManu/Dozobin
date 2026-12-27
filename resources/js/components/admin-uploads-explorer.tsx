@@ -1,8 +1,6 @@
 import { router, usePage } from '@inertiajs/react';
 import {
-    CloudSlash,
     DotsThree,
-    LockKey,
     MagnifyingGlass,
     ShieldCheck,
     Trash,
@@ -23,9 +21,13 @@ import { Tag } from '@/components/admin-layout';
 import type { TagTone } from '@/components/admin-layout';
 import { useConfirm } from '@/components/confirm-dialog';
 import { DataTable } from '@/components/data-table';
-import { ExpiryLabel } from '@/components/expiry';
-import { FileGlyph } from '@/components/file-glyph';
 import { LibraryTile } from '@/components/library-tile';
+import {
+    ProtectedMark,
+    ShareIcon,
+    ShareStatus,
+} from '@/components/share-status';
+import { TypeFilter } from '@/components/type-filter';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
@@ -49,8 +51,6 @@ import { useNow } from '@/hooks/use-now';
 import { formatBytes, relativeTime } from '@/lib/format';
 import { Link } from '@/lib/navigation';
 import {
-    CATEGORY_LABEL,
-    CATEGORY_ORDER,
     shareCategory,
     shareLabel,
     sharePath,
@@ -60,7 +60,6 @@ import {
 import type { Category } from '@/lib/share-display';
 import { isShareExpired } from '@/lib/share-state';
 import type { Account, MalwareScanStatus, Share } from '@/lib/types';
-import { cn } from '@/lib/utils';
 import type { SharedPageProps } from '@/types';
 
 /** The condition of a share, which is a different question from its type. */
@@ -102,53 +101,37 @@ const SCAN_LABEL: Record<MalwareScanStatus, string> = {
     skipped: 'Skipped',
 };
 
-const SCAN_TONE: Record<MalwareScanStatus, TagTone> = {
+/** Results that ask for attention get a tag. The rest is a plain word. */
+const SCAN_TONE: Partial<Record<MalwareScanStatus, TagTone>> = {
     pending: 'lavender',
-    clean: 'mint',
     detected: 'danger',
     failed: 'lamp',
-    skipped: 'muted',
 };
 
-/** Pastes are never scanned, so their cell stays empty. */
-function ScanStatusBadge({ share }: { share: Share }) {
+/** Pastes are never scanned, so they show nothing. */
+function ScanStatus({ share }: { share: Share }) {
     if (share.kind !== 'file') {
         return null;
     }
 
     const status = share.malwareScan?.status;
+    const tone = status && SCAN_TONE[status];
+    const label = status ? SCAN_LABEL[status] : 'Not scanned';
     const detail =
         share.malwareScan?.detectionName ??
         share.malwareScan?.error ??
         'This file has not been queued for scanning.';
 
-    return (
-        <Tag tone={status ? SCAN_TONE[status] : 'muted'} title={detail}>
-            {status ? SCAN_LABEL[status] : 'Not scanned'}
+    return tone ? (
+        <Tag tone={tone} title={detail}>
+            {label}
         </Tag>
-    );
-}
-
-/** The 40px icon blob that leads each row; coral when the share no longer serves. */
-function ShareBlob({ share, broken }: { share: Share; broken: boolean }) {
-    return (
+    ) : (
         <span
-            className={cn(
-                'grid size-10 shrink-0 place-items-center rounded-[14px_16px_12px_18px]',
-                broken
-                    ? 'bg-destructive-soft text-destructive'
-                    : 'bg-sunken text-lavender',
-            )}
+            title={detail}
+            className="text-[14px] whitespace-nowrap text-muted-foreground"
         >
-            {broken ? (
-                <CloudSlash className="size-5" />
-            ) : (
-                <FileGlyph
-                    mime={share.kind === 'file' ? share.mime : 'text/plain'}
-                    filename={share.kind === 'file' ? share.filename : 'paste'}
-                    className="size-5"
-                />
-            )}
+            {label}
         </span>
     );
 }
@@ -240,7 +223,7 @@ export function AdminUploadsExplorer({
     }, [shares, scoped, ownerId, owner, state, now]);
 
     const typeCounts = useMemo(() => {
-        const tally = {} as Record<Category, number>;
+        const tally: Partial<Record<Category, number>> = {};
 
         for (const share of inScope) {
             const key = shareCategory(share);
@@ -342,32 +325,25 @@ export function AdminUploadsExplorer({
                 header: 'Share',
                 cell: ({ row }) => {
                     const share = row.original;
-                    const broken =
-                        share.state !== 'ready' || isShareExpired(share, now);
 
                     return (
                         <div className="flex min-w-0 items-center gap-3">
-                            <ShareBlob share={share} broken={broken} />
-                            <span className="min-w-0">
-                                <span className="flex items-center gap-1.5">
+                            <ShareIcon share={share} now={now} />
+                            <div className="min-w-0 leading-snug">
+                                <p className="flex items-center gap-1.5">
                                     <Link
                                         to={sharePath(share)}
-                                        className="min-w-0 truncate font-bold hover:underline"
+                                        className="truncate font-bold underline-offset-4 hover:underline"
                                     >
                                         {shareLabel(share)}
                                     </Link>
-                                    {share.password && (
-                                        <LockKey
-                                            aria-label="Password protected"
-                                            className="size-4 shrink-0 text-lamp"
-                                        />
-                                    )}
-                                </span>
-                                <span className="block text-[13px] text-muted-foreground">
+                                    {share.password && <ProtectedMark />}
+                                </p>
+                                <p className="truncate text-[13px] text-muted-foreground">
                                     {typeChip(share)} · {share.views}{' '}
                                     {share.views === 1 ? 'view' : 'views'}
-                                </span>
-                            </span>
+                                </p>
+                            </div>
                         </div>
                     );
                 },
@@ -421,7 +397,7 @@ export function AdminUploadsExplorer({
             col.display({
                 id: 'scan',
                 header: 'Scan',
-                cell: ({ row }) => <ScanStatusBadge share={row.original} />,
+                cell: ({ row }) => <ScanStatus share={row.original} />,
                 meta: { className: 'hidden lg:table-cell' },
             }),
             col.accessor((s) => shareSize(s), {
@@ -447,10 +423,10 @@ export function AdminUploadsExplorer({
                 id: 'expiresAt',
                 header: 'Expires',
                 cell: ({ row }) => (
-                    <ExpiryLabel
-                        expiresAt={row.original.expiresAt}
-                        className="text-[13px] whitespace-nowrap"
-                        prefix=""
+                    <ShareStatus
+                        share={row.original}
+                        now={now}
+                        className="text-[14px] whitespace-nowrap"
                     />
                 ),
                 meta: { className: 'hidden sm:table-cell' },
@@ -549,13 +525,6 @@ export function AdminUploadsExplorer({
         (!scoped && owner !== 'all') ||
         query !== '';
 
-    const toggleType = (key: Category) =>
-        setTypes((current) =>
-            current.includes(key)
-                ? current.filter((value) => value !== key)
-                : [...current, key],
-        );
-
     return (
         <>
             <DataTable
@@ -563,8 +532,7 @@ export function AdminUploadsExplorer({
                 unit="share"
                 card={(row) => {
                     const share = row.original;
-                    const broken =
-                        share.state !== 'ready' || isShareExpired(share, now);
+                    const scan = share.malwareScan?.status;
                     const owner = ownerName(share.ownerId);
 
                     return (
@@ -577,57 +545,51 @@ export function AdminUploadsExplorer({
                                     row.toggleSelected(v === true)
                                 }
                             />
-                            <ShareBlob share={share} broken={broken} />
-                            <div className="min-w-0 flex-1">
-                                <div className="flex items-center gap-1.5">
+                            <ShareIcon share={share} now={now} />
+                            <div className="min-w-0 flex-1 leading-snug">
+                                <p className="flex items-center gap-1.5">
                                     <Link
                                         to={sharePath(share)}
-                                        className="min-w-0 truncate font-bold"
+                                        className="truncate font-bold"
                                     >
                                         {shareLabel(share)}
                                     </Link>
-                                    {share.password && (
-                                        <LockKey
-                                            aria-label="Password protected"
-                                            className="size-4 shrink-0 text-lamp"
-                                        />
-                                    )}
-                                </div>
-                                <p className="text-[13px] text-muted-foreground">
-                                    <ExpiryLabel
-                                        expiresAt={share.expiresAt}
-                                        className="text-[13px]"
-                                        prefix=""
-                                    />
-                                    {' · '}
-                                    {formatBytes(shareSize(share))} ·{' '}
-                                    {typeChip(share)}
-                                    {share.kind === 'file' && (
-                                        <>
-                                            {' · '}
-                                            {share.malwareScan?.status
-                                                ? SCAN_LABEL[
-                                                      share.malwareScan.status
-                                                  ]
-                                                : 'Not scanned'}
-                                        </>
-                                    )}
-                                    {!scoped && (
-                                        <>
-                                            {' · '}
-                                            {share.ownerId && owner ? (
-                                                <Link
-                                                    to={`/admin/users/${share.ownerId}`}
-                                                    className="font-bold text-foreground"
-                                                >
-                                                    {owner}
-                                                </Link>
-                                            ) : (
-                                                <span>{owner ?? 'Guest'}</span>
-                                            )}
-                                        </>
-                                    )}
+                                    {share.password && <ProtectedMark />}
                                 </p>
+                                <div className="flex items-center gap-2.5 text-[13px] whitespace-nowrap text-muted-foreground">
+                                    <ShareStatus
+                                        share={share}
+                                        now={now}
+                                        className="[&_svg]:hidden"
+                                    />
+                                    <span>{formatBytes(shareSize(share))}</span>
+                                    {/* The line has no room for a scan that went fine. */}
+                                    {share.kind === 'file' &&
+                                        scan !== 'clean' && (
+                                            <span
+                                                className={
+                                                    scan && SCAN_TONE[scan]
+                                                        ? 'font-bold'
+                                                        : undefined
+                                                }
+                                            >
+                                                {scan
+                                                    ? SCAN_LABEL[scan]
+                                                    : 'Not scanned'}
+                                            </span>
+                                        )}
+                                    {!scoped &&
+                                        (share.ownerId && owner ? (
+                                            <Link
+                                                to={`/admin/users/${share.ownerId}`}
+                                                className="truncate font-bold text-foreground"
+                                            >
+                                                {owner}
+                                            </Link>
+                                        ) : (
+                                            <span>{owner ?? 'Guest'}</span>
+                                        ))}
+                                </div>
                             </div>
                             <DropdownMenu>
                                 <DropdownMenuTrigger asChild>
@@ -673,7 +635,7 @@ export function AdminUploadsExplorer({
                 }}
                 toolbar={
                     <div className="flex flex-col gap-3">
-                        <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
+                        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
                             <div className="relative min-w-0 flex-1">
                                 <MagnifyingGlass className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
                                 <Input
@@ -685,18 +647,19 @@ export function AdminUploadsExplorer({
                                             : 'Search every share on this installation'
                                     }
                                     aria-label="Search uploads"
-                                    className="pl-9"
+                                    className="px-9"
                                 />
                                 {query && (
-                                    <Button
-                                        variant="ghost"
-                                        size="icon-sm"
-                                        aria-label="Clear search"
-                                        className="absolute top-1/2 right-1 -translate-y-1/2"
-                                        onClick={() => setQuery('')}
-                                    >
-                                        <X />
-                                    </Button>
+                                    <div className="absolute top-1/2 right-1 -translate-y-1/2">
+                                        <Button
+                                            variant="ghost"
+                                            size="icon-sm"
+                                            aria-label="Clear search"
+                                            onClick={() => setQuery('')}
+                                        >
+                                            <X />
+                                        </Button>
+                                    </div>
                                 )}
                             </div>
 
@@ -752,37 +715,16 @@ export function AdminUploadsExplorer({
                             </div>
                         </div>
 
-                        <div className="flex flex-wrap items-center gap-1.5">
-                            {CATEGORY_ORDER.filter(
-                                (key) => (typeCounts[key] ?? 0) > 0,
-                            ).map((key) => {
-                                const on = types.includes(key);
-
-                                return (
-                                    <button
-                                        key={key}
-                                        type="button"
-                                        aria-pressed={on}
-                                        onClick={() => toggleType(key)}
-                                        className={cn(
-                                            'inline-flex items-center gap-1.5 rounded-[13px] border-[1.5px] px-3 py-1.5 text-[14px] font-bold transition-[transform,color,border-color] duration-200 ease-bounce',
-                                            on
-                                                ? '-translate-y-px border-lamp bg-lamp text-warn-foreground'
-                                                : 'border-border text-muted-foreground hover:border-border-strong hover:text-foreground',
-                                        )}
-                                    >
-                                        {CATEGORY_LABEL[key]}
-                                        <span className="font-medium tabular-nums opacity-70">
-                                            {typeCounts[key]}
-                                        </span>
-                                    </button>
-                                );
-                            })}
+                        <TypeFilter
+                            counts={typeCounts}
+                            active={types}
+                            onChange={setTypes}
+                        >
                             {narrowed && (
                                 <Button
                                     variant="ghost"
                                     size="sm"
-                                    className="ml-auto"
+                                    className="sm:ml-auto"
                                     onClick={() => {
                                         setTypes([]);
                                         setState('any');
@@ -793,7 +735,7 @@ export function AdminUploadsExplorer({
                                     Clear filters
                                 </Button>
                             )}
-                        </div>
+                        </TypeFilter>
                     </div>
                 }
                 grid={

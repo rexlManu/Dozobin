@@ -1,4 +1,4 @@
-import { AdminLayout, AdminPageHead } from '@/components/admin-layout';
+import { AdminLayout } from '@/components/admin-layout';
 import { AdminUploadsExplorer } from '@/components/admin-uploads-explorer';
 import { AppProviders } from '@/components/app-providers';
 import type { Account, Share } from '@/lib/types';
@@ -13,10 +13,7 @@ export default function AdminUploadsPage({
     return (
         <AppProviders>
             <AdminLayout>
-                <AdminPageHead
-                    title="Uploads"
-                    description="Every File Share and Paste on this installation."
-                />
+                <h2 className="sr-only">Uploads</h2>
                 <AdminUploadsExplorer shares={shares} accountList={accounts} />
             </AdminLayout>
         </AppProviders>

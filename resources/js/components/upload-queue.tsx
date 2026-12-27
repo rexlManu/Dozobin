@@ -20,22 +20,13 @@ const FAILURE_TITLE: Record<NonNullable<UploadItem['failure']>, string> = {
     network: 'The upload was interrupted',
 };
 
-/** Blob color and tag per state, so each row says where it stands at a glance. */
-const TONE: Record<UploadItem['status'], { blob: string; tag: string }> = {
-    queued: {
-        blob: 'bg-sunken text-muted-foreground',
-        tag: 'text-muted-foreground',
-    },
-    uploading: { blob: 'bg-lavender text-night', tag: 'text-lavender' },
-    done: { blob: 'bg-mint text-night', tag: 'bg-mint-soft text-mint' },
-    failed: {
-        blob: 'bg-primary text-primary-foreground',
-        tag: 'bg-primary-soft text-primary',
-    },
-    removed: {
-        blob: 'bg-sunken text-muted-foreground',
-        tag: 'text-muted-foreground',
-    },
+/** Text color per state. The word next to it says the same thing. */
+const TONE: Record<UploadItem['status'], string> = {
+    queued: 'text-muted-foreground',
+    uploading: 'text-lavender',
+    done: 'text-mint',
+    failed: 'text-destructive',
+    removed: 'text-muted-foreground',
 };
 
 function StatusTag({ item }: { item: UploadItem }) {
@@ -50,8 +41,8 @@ function StatusTag({ item }: { item: UploadItem }) {
     return (
         <span
             className={cn(
-                'inline-flex items-center gap-1 rounded-[10px] px-2.5 py-1 text-[13px] font-bold tabular-nums',
-                TONE[item.status].tag,
+                'inline-flex items-center gap-1 text-[13px] font-bold tabular-nums',
+                TONE[item.status],
             )}
         >
             {item.status === 'done' && (
@@ -80,16 +71,11 @@ function UploadRow({
     return (
         <li
             className={cn(
-                'dz-pop grid grid-cols-[44px_minmax(0,1fr)_auto] items-center gap-x-3.5 gap-y-2 rounded-[20px] bg-card px-3.5 py-3 sm:grid-cols-[44px_minmax(0,1fr)_auto_auto]',
+                'dz-pop grid grid-cols-[36px_minmax(0,1fr)_auto] items-center gap-x-3.5 gap-y-2 px-4 py-3 sm:grid-cols-[36px_minmax(0,1fr)_auto_auto]',
                 item.status === 'removed' && 'opacity-50',
             )}
         >
-            <span
-                className={cn(
-                    'grid size-11 place-items-center rounded-[16px_18px_14px_20px]',
-                    TONE[item.status].blob,
-                )}
-            >
+            <span className="grid size-9 place-items-center rounded-md bg-sunken text-muted-foreground">
                 <FileGlyph
                     mime={item.mime}
                     filename={item.filename}
@@ -108,7 +94,7 @@ function UploadRow({
                 </p>
                 <p className="truncate text-[13px] text-muted-foreground">
                     {item.status === 'failed' ? (
-                        <span className="text-primary">
+                        <span className="text-destructive">
                             {FAILURE_TITLE[item.failure ?? 'network']}
                             {item.failureNote ? `. ${item.failureNote}` : ''}
                         </span>
@@ -118,7 +104,7 @@ function UploadRow({
                             {url && (
                                 <>
                                     {' · '}
-                                    <span className="font-mono text-[12px] text-[#d9d0ff]">
+                                    <span className="font-mono text-[12px]">
                                         {url.replace(/^https?:\/\//, '')}
                                     </span>
                                 </>
@@ -127,9 +113,9 @@ function UploadRow({
                     )}
                 </p>
                 {item.status === 'uploading' && (
-                    <span className="mt-1.5 block h-2 overflow-hidden rounded-full bg-sunken">
+                    <span className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-sunken">
                         <span
-                            className="block h-full rounded-full bg-linear-to-r from-lavender to-primary transition-[width] duration-200"
+                            className="block h-full rounded-full bg-lavender transition-[width] duration-200"
                             style={{ width: `${item.progress}%` }}
                         />
                     </span>
@@ -224,7 +210,7 @@ export function UploadQueue({
     return (
         <section aria-label="This batch" className="mt-8">
             <header className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-2">
-                <h2 className="text-[22px] font-bold">
+                <h2 className="text-[18px] font-bold">
                     {done.length > 0
                         ? `${done.length} delivered`
                         : 'On the way'}
@@ -267,7 +253,10 @@ export function UploadQueue({
                 </div>
             </header>
 
-            <ul className="grid gap-2" aria-live="polite">
+            <ul
+                className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card"
+                aria-live="polite"
+            >
                 {[...queue].reverse().map((item) => (
                     <UploadRow
                         key={item.id}

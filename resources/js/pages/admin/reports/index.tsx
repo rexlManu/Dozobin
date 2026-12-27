@@ -2,8 +2,7 @@ import { router, usePage } from '@inertiajs/react';
 import { ArrowSquareOut, Trash } from '@phosphor-icons/react';
 import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
-import { AdminLayout, AdminPageHead, Tag } from '@/components/admin-layout';
-import type { TagTone } from '@/components/admin-layout';
+import { AdminLayout, AdminPanel, Tag } from '@/components/admin-layout';
 import { AppProviders } from '@/components/app-providers';
 import { ChipGroup } from '@/components/chips';
 import { useConfirm } from '@/components/confirm-dialog';
@@ -22,12 +21,6 @@ const STATUS_LABEL: Record<TakedownStatus, string> = {
     open: 'Open',
     resolved: 'Resolved',
     dismissed: 'Dismissed',
-};
-
-const STATUS_TONE: Record<TakedownStatus, TagTone> = {
-    open: 'lamp',
-    resolved: 'mint',
-    dismissed: 'muted',
 };
 
 type Filter = 'open' | 'handled' | 'all';
@@ -57,12 +50,12 @@ function Target({ report }: { report: TakedownRequest }) {
     const { share } = report;
 
     return (
-        <div className="grid min-w-0 gap-1">
+        <div className="grid gap-0.5">
             <a
                 href={report.shareUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex w-fit max-w-full items-center gap-1.5 font-mono text-[13px] text-lavender hover:underline"
+                className="flex w-fit max-w-full min-w-0 items-center gap-1.5 font-mono text-[13px] text-lavender hover:underline"
             >
                 <span className="truncate">{report.shareUrl}</span>
                 <ArrowSquareOut aria-hidden className="size-3.5 shrink-0" />
@@ -88,92 +81,94 @@ function Target({ report }: { report: TakedownRequest }) {
 function ReportRow({
     report,
     now,
+    mixed,
     onRemove,
 }: {
     report: TakedownRequest;
     now: number;
+    /** The list also holds handled reports, so an open one has to say so. */
+    mixed: boolean;
     onRemove: (report: TakedownRequest) => void;
 }) {
     const open = report.status === 'open';
 
     return (
-        <article className="grid gap-3.5 rounded-[22px] border-[1.5px] border-border bg-card p-[18px] sm:p-[22px]">
-            <div className="flex flex-wrap items-center gap-2">
-                <Tag tone={STATUS_TONE[report.status]}>
-                    {STATUS_LABEL[report.status]}
-                </Tag>
-                <Tag tone="lavender">
-                    {TAKEDOWN_REASON_LABEL[report.reason]}
-                </Tag>
-                <span className="text-[13px] text-muted-foreground">
-                    {relativeTime(report.createdAt, now)}
-                </span>
-                <div className="ml-auto flex flex-wrap gap-1.5">
-                    {open ? (
-                        <>
-                            {report.share && (
-                                <Button
-                                    size="sm"
-                                    variant="destructive"
-                                    onClick={() => onRemove(report)}
-                                >
-                                    <Trash /> Remove share
-                                </Button>
-                            )}
+        <article className="grid gap-x-8 gap-y-4 px-5 py-5 sm:grid-cols-[minmax(0,1fr)_auto]">
+            <div className="grid min-w-0 gap-2.5">
+                <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                    <h3 className="font-bold">
+                        {TAKEDOWN_REASON_LABEL[report.reason]}
+                    </h3>
+                    {open && mixed && (
+                        <Tag tone="lamp">{STATUS_LABEL.open}</Tag>
+                    )}
+                    <span className="text-[13px] text-muted-foreground">
+                        {relativeTime(report.createdAt, now)}
+                    </span>
+                </div>
+
+                <Target report={report} />
+
+                <p className="max-w-[70ch] break-words whitespace-pre-wrap">
+                    {report.details}
+                </p>
+
+                <p className="flex flex-wrap gap-x-2 text-[13px] text-muted-foreground">
+                    <span>From {report.reporterName ?? 'no name given'}</span>
+                    <a
+                        href={`mailto:${report.reporterEmail}`}
+                        className="break-all text-foreground/85 underline decoration-border-strong underline-offset-4 hover:text-foreground"
+                    >
+                        {report.reporterEmail}
+                    </a>
+                    {!open && (
+                        <span>
+                            · {STATUS_LABEL[report.status]}
+                            {report.handledBy ? ` by ${report.handledBy}` : ''}
+                            {report.handledAt !== null &&
+                                ` ${relativeTime(report.handledAt, now)}`}
+                        </span>
+                    )}
+                </p>
+            </div>
+
+            <div className="flex flex-wrap items-start gap-1.5">
+                {open ? (
+                    <>
+                        {report.share && (
                             <Button
                                 size="sm"
-                                variant="outline"
-                                onClick={() => update(report, 'resolved')}
+                                variant="destructive"
+                                onClick={() => onRemove(report)}
                             >
-                                Resolve
+                                <Trash /> Remove share
                             </Button>
-                            <Button
-                                size="sm"
-                                variant="ghost"
-                                onClick={() => update(report, 'dismissed')}
-                            >
-                                Dismiss
-                            </Button>
-                        </>
-                    ) : (
+                        )}
+                        <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => update(report, 'resolved')}
+                        >
+                            Resolve
+                        </Button>
                         <Button
                             size="sm"
                             variant="ghost"
-                            onClick={() => update(report, 'open')}
+                            onClick={() => update(report, 'dismissed')}
                         >
-                            Open again
+                            Dismiss
                         </Button>
-                    )}
-                </div>
-            </div>
-
-            <Target report={report} />
-
-            <p className="leading-relaxed whitespace-pre-wrap">
-                {report.details}
-            </p>
-
-            <p className="flex flex-wrap gap-x-2 text-[13px] text-muted-foreground">
-                <span>
-                    From{' '}
-                    <span className="font-bold text-foreground/85">
-                        {report.reporterName ?? 'no name given'}
-                    </span>
-                </span>
-                <a
-                    href={`mailto:${report.reporterEmail}`}
-                    className="font-bold text-foreground/85 underline decoration-border-strong underline-offset-4 hover:text-foreground"
-                >
-                    {report.reporterEmail}
-                </a>
-                {report.handledAt !== null && (
-                    <span>
-                        · {STATUS_LABEL[report.status]}
-                        {report.handledBy ? ` by ${report.handledBy}` : ''}{' '}
-                        {relativeTime(report.handledAt, now)}
-                    </span>
+                    </>
+                ) : (
+                    <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => update(report, 'open')}
+                    >
+                        Open again
+                    </Button>
                 )}
-            </p>
+            </div>
         </article>
     );
 }
@@ -214,10 +209,7 @@ function ReportsContent() {
 
     return (
         <>
-            <AdminPageHead
-                title="Reports"
-                description="Takedown requests sent through the report form. Check the content, then remove it, resolve the report or dismiss it."
-            />
+            <h2 className="sr-only">Reports</h2>
             <ChipGroup
                 label="Show reports"
                 value={filter}
@@ -229,8 +221,8 @@ function ReportsContent() {
                 ]}
             />
             {shown.length === 0 ? (
-                <div className="grid justify-items-center gap-3 rounded-[22px] border-[1.5px] border-border bg-card px-6 py-12 text-center">
-                    <Dozo mood="sleep" size={72} />
+                <div className="grid justify-items-center gap-1.5 rounded-xl border border-border bg-card px-6 py-12 text-center">
+                    <Dozo mood="sleep" size={64} className="mb-2" />
                     <p className="text-[17px] font-bold">
                         {filter === 'open' ? 'No open reports' : 'No reports'}
                     </p>
@@ -239,16 +231,17 @@ function ReportsContent() {
                     </p>
                 </div>
             ) : (
-                <div className="grid gap-3">
+                <AdminPanel>
                     {shown.map((report) => (
                         <ReportRow
                             key={report.id}
                             report={report}
                             now={now}
+                            mixed={filter === 'all'}
                             onRemove={remove}
                         />
                     ))}
-                </div>
+                </AdminPanel>
             )}
             {dialog}
         </>

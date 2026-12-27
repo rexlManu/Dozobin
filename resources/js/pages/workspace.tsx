@@ -1,12 +1,6 @@
 import { router, usePage } from '@inertiajs/react';
 import { TextAlignLeft, UploadSimple } from '@phosphor-icons/react';
-import {
-    useEffect,
-    useMemo,
-    useRef,
-    useState,
-    useSyncExternalStore,
-} from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { AppProviders } from '@/components/app-providers';
 import { AppShell } from '@/components/app-shell';
 import { Dozo } from '@/components/dozo';
@@ -16,7 +10,7 @@ import { ShareOptions } from '@/components/share-options';
 import { Button } from '@/components/ui/button';
 import { UploadQueue } from '@/components/upload-queue';
 import { useUploadQueue } from '@/hooks/use-upload-queue';
-import { LANGUAGES, resolvePaste } from '@/lib/detect';
+import { resolvePaste } from '@/lib/detect';
 import { formatBytes } from '@/lib/format';
 import { Link } from '@/lib/navigation';
 import type { Account, ExpirationKey, PasteType } from '@/lib/types';
@@ -24,27 +18,6 @@ import { cn } from '@/lib/utils';
 import type { SharedPageProps } from '@/types';
 
 type Mode = 'files' | 'paste';
-
-const noSubscription = () => () => {};
-
-function localGreeting(): string {
-    const hour = new Date().getHours();
-
-    return hour < 5
-        ? 'Still up?'
-        : hour < 11
-          ? 'Good morning.'
-          : hour < 17
-            ? 'Good afternoon.'
-            : hour < 22
-              ? 'Good evening.'
-              : 'Still up?';
-}
-
-/** Greeting for the visitor's local hour. The server render says "Hello." so hydration matches. */
-function useGreeting(): string {
-    return useSyncExternalStore(noSubscription, localGreeting, () => 'Hello.');
-}
 
 function ModeSwitch({
     mode,
@@ -61,7 +34,7 @@ function ModeSwitch({
     return (
         <div
             aria-label="What to share"
-            className="inline-flex gap-1 justify-self-start rounded-[16px] bg-sunken p-1"
+            className="inline-flex gap-1 justify-self-start rounded-md bg-sunken p-1"
         >
             {options.map((option) => (
                 <button
@@ -70,9 +43,9 @@ function ModeSwitch({
                     aria-pressed={mode === option.id}
                     onClick={() => onMode(option.id)}
                     className={cn(
-                        'inline-flex items-center gap-1.5 rounded-[12px] px-4 py-2 font-bold transition-colors',
+                        'inline-flex items-center gap-1.5 rounded-sm px-3.5 py-1.5 text-[14px] font-bold transition-colors',
                         mode === option.id
-                            ? 'bg-lavender text-night'
+                            ? 'bg-lavender-soft text-foreground'
                             : 'text-muted-foreground hover:text-foreground',
                     )}
                 >
@@ -93,11 +66,11 @@ function StorageMeter({ account }: { account: Account }) {
             to="/settings/storage"
             className="inline-flex items-center gap-2 hover:text-foreground"
         >
-            <span className="h-2 w-20 overflow-hidden rounded-full bg-sunken">
+            <span className="h-1.5 w-20 overflow-hidden rounded-full bg-sunken">
                 <span
                     className={cn(
                         'block h-full rounded-full',
-                        tight ? 'bg-destructive' : 'bg-lamp',
+                        tight ? 'bg-destructive' : 'bg-lavender',
                     )}
                     style={{ width: `${Math.max(3, ratio * 100)}%` }}
                 />
@@ -112,9 +85,9 @@ function StorageMeter({ account }: { account: Account }) {
 
 function Blocked({ suspended }: { suspended: boolean }) {
     return (
-        <section className="relative grid justify-items-center gap-3 rounded-[28px] border-[1.5px] border-border bg-card px-6 py-10 text-center">
-            <Dozo size={96} mood="sleep" />
-            <h2 className="text-[24px] font-bold">
+        <section className="relative grid justify-items-center gap-3 rounded-xl border border-border bg-card px-6 py-10 text-center">
+            <Dozo size={84} mood="sleep" />
+            <h2 className="text-[22px] font-bold">
                 {suspended
                     ? 'This account is paused'
                     : 'Sharing here is for Members'}
@@ -148,7 +121,6 @@ function WorkspaceRoute() {
         null,
     );
     const [pasteHint, setPasteHint] = useState<string | null>(null);
-    const greeting = useGreeting();
     const { auth, config } = usePage<SharedPageProps>().props;
     const account = auth.user;
     const isGuest = account === null;
@@ -254,14 +226,6 @@ function WorkspaceRoute() {
         () => resolvePaste(body, typeOverride, languageOverride),
         [body, typeOverride, languageOverride],
     );
-    const detected =
-        resolved.pasteType === 'code'
-            ? (LANGUAGES.find((language) => language.id === resolved.language)
-                  ?.label ?? 'code')
-            : resolved.pasteType === 'markdown'
-              ? 'Markdown'
-              : 'plain text';
-
     const suspended = account?.status === 'suspended';
     const blocked = suspended || (isGuest && !config.guestSharing);
     const allowedTypes =
@@ -269,144 +233,126 @@ function WorkspaceRoute() {
 
     return (
         <AppShell
-            head={
-                <>
-                    <p className="font-bold text-lamp">
-                        <span lang="ja" className="mr-1.5 text-primary">
-                            どうぞ
-                        </span>
-                        {greeting}
-                    </p>
-                    <h1 className="mt-1.5 max-w-[16ch] text-[34px] leading-[1.08] font-bold text-balance sm:text-[clamp(34px,4.6vw,58px)]">
-                        What are we sending today?
-                    </h1>
-                </>
-            }
+            scene
+            head={<h1 className="page-title">Send files or text</h1>}
         >
-            <div className="rail pb-20">
+            <div className="rail">
                 {blocked ? (
                     <Blocked suspended={suspended} />
                 ) : (
                     <>
-                        <section className="relative grid gap-[18px] rounded-[28px] border-[1.5px] border-border bg-card p-[18px] pt-[22px] sm:p-[26px] sm:pt-[22px]">
-                            <div
-                                aria-hidden
-                                className="absolute -top-[70px] right-4 flex flex-row-reverse items-end gap-2.5 sm:-top-[78px] sm:right-10"
-                            >
-                                <Dozo
-                                    size={92}
-                                    mood={mode === 'files' ? 'calm' : 'happy'}
-                                />
-                                <span className="mb-[52px] hidden rounded-[18px_18px_4px_18px] bg-foreground px-3.5 py-2 text-[14px] font-bold whitespace-nowrap text-night sm:block">
-                                    {mode === 'files'
-                                        ? 'Every file gets its own link.'
-                                        : `Looks like ${detected}.`}
-                                </span>
+                        <section className="grid rounded-xl border border-border bg-card lg:grid-cols-[minmax(0,1fr)_19rem]">
+                            <div className="grid content-start gap-4 p-4 sm:p-5">
+                                <ModeSwitch mode={mode} onMode={setMode} />
+
+                                {mode === 'files' ? (
+                                    <DropZone
+                                        onFiles={uploads.enqueue}
+                                        hint={
+                                            <span
+                                                aria-live="polite"
+                                                className={cn(
+                                                    pasteHint &&
+                                                        'font-bold text-foreground',
+                                                )}
+                                            >
+                                                {pasteHint === null && (
+                                                    <span className="pointer-coarse:hidden">
+                                                        Ctrl V pastes a
+                                                        screenshot ·{' '}
+                                                    </span>
+                                                )}
+                                                {pasteHint ??
+                                                    [
+                                                        `Up to ${config.maxUploadMb} MB each`,
+                                                        allowedTypes.length > 0
+                                                            ? `only ${allowedTypes.map((ext) => `.${ext}`).join(' ')}`
+                                                            : null,
+                                                        config.malwareScanningEnabled
+                                                            ? 'scanned for malware'
+                                                            : null,
+                                                    ]
+                                                        .filter(Boolean)
+                                                        .join(' · ')}
+                                            </span>
+                                        }
+                                    />
+                                ) : (
+                                    <PasteComposer
+                                        body={body}
+                                        onBody={setBody}
+                                        typeOverride={typeOverride}
+                                        onTypeOverride={setTypeOverride}
+                                        languageOverride={languageOverride}
+                                        onLanguageOverride={setLanguageOverride}
+                                        resolved={resolved}
+                                        dock={
+                                            <div className="flex flex-wrap items-center gap-3 border-t border-border px-4 py-3">
+                                                <PasteTruths
+                                                    body={body}
+                                                    typeOverride={typeOverride}
+                                                    resolved={resolved}
+                                                />
+                                                <Button
+                                                    className="ml-auto max-sm:w-full"
+                                                    disabled={
+                                                        body.trim().length ===
+                                                            0 ||
+                                                        waitingForPassword
+                                                    }
+                                                    onClick={() => {
+                                                        router.post(
+                                                            '/shares/pastes',
+                                                            {
+                                                                body,
+                                                                paste_type:
+                                                                    resolved.pasteType,
+                                                                language:
+                                                                    resolved.language,
+                                                                expiration:
+                                                                    resolvedOptions.expiration,
+                                                                password:
+                                                                    sendPassword,
+                                                            },
+                                                        );
+                                                    }}
+                                                >
+                                                    Create link
+                                                </Button>
+                                            </div>
+                                        }
+                                    />
+                                )}
                             </div>
 
-                            <ModeSwitch mode={mode} onMode={setMode} />
-
-                            {mode === 'files' ? (
-                                <DropZone
-                                    onFiles={uploads.enqueue}
-                                    hint={
-                                        <span
-                                            aria-live="polite"
-                                            className={cn(
-                                                pasteHint &&
-                                                    'font-bold text-lamp',
-                                            )}
-                                        >
-                                            {pasteHint ??
-                                                [
-                                                    'Ctrl V pastes a screenshot',
-                                                    `up to ${config.maxUploadMb} MB each`,
-                                                    allowedTypes.length > 0
-                                                        ? `only ${allowedTypes.map((ext) => `.${ext}`).join(' ')}`
-                                                        : null,
-                                                    config.malwareScanningEnabled
-                                                        ? 'scanned for malware'
-                                                        : null,
-                                                ]
-                                                    .filter(Boolean)
-                                                    .join(' · ')}
-                                        </span>
+                            <div className="flex flex-col gap-6 border-t border-border p-4 sm:p-5 lg:border-t-0 lg:border-l">
+                                <ShareOptions
+                                    value={resolvedOptions}
+                                    onChange={setOptions}
+                                    allowed={allowed}
+                                    known={config.memberExpirations}
+                                    canProtect={
+                                        !isGuest ||
+                                        config.guestPasswordProtection
                                     }
                                 />
-                            ) : (
-                                <PasteComposer
-                                    body={body}
-                                    onBody={setBody}
-                                    typeOverride={typeOverride}
-                                    onTypeOverride={setTypeOverride}
-                                    languageOverride={languageOverride}
-                                    onLanguageOverride={setLanguageOverride}
-                                    resolved={resolved}
-                                    dock={
-                                        <div className="flex flex-wrap items-center gap-3 px-5 pt-1 pb-4">
-                                            <PasteTruths
-                                                body={body}
-                                                typeOverride={typeOverride}
-                                                resolved={resolved}
-                                            />
-                                            <Button
-                                                className="ml-auto max-sm:w-full"
-                                                disabled={
-                                                    body.trim().length === 0 ||
-                                                    waitingForPassword
-                                                }
-                                                onClick={() => {
-                                                    router.post(
-                                                        '/shares/pastes',
-                                                        {
-                                                            body,
-                                                            paste_type:
-                                                                resolved.pasteType,
-                                                            language:
-                                                                resolved.language,
-                                                            expiration:
-                                                                resolvedOptions.expiration,
-                                                            password:
-                                                                sendPassword,
-                                                        },
-                                                    );
-                                                }}
-                                            >
-                                                Create link
-                                            </Button>
-                                        </div>
-                                    }
-                                />
-                            )}
 
-                            <ShareOptions
-                                value={resolvedOptions}
-                                onChange={setOptions}
-                                allowed={allowed}
-                                known={config.memberExpirations}
-                                canProtect={
-                                    !isGuest || config.guestPasswordProtection
-                                }
-                            />
-
-                            {(isGuest || account) && (
-                                <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-muted-foreground">
+                                <div className="text-[13px] text-muted-foreground lg:mt-auto">
                                     {account ? (
                                         <StorageMeter account={account} />
                                     ) : (
-                                        <span>
-                                            Sending as a Guest.{' '}
+                                        <p>
                                             <Link
                                                 to="/signin"
                                                 className="font-bold text-foreground underline decoration-border-strong underline-offset-4"
                                             >
                                                 Sign in
                                             </Link>{' '}
-                                            to keep a Library.
-                                        </span>
+                                            to keep your links in a Library.
+                                        </p>
                                     )}
-                                </p>
-                            )}
+                                </div>
+                            </div>
                         </section>
 
                         <UploadQueue
