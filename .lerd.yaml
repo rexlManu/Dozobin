@@ -30,7 +30,7 @@ custom_workers:
     per_worktree: true
   vite:
     label: Vite
-    command: /home/rexlmanu/.local/lib/sora/lerd-vite 24
+    command: sh -c 'test -x ~/.local/lib/sora/lerd-vite && exec ~/.local/lib/sora/lerd-vite 24 || exec pnpm run dev'
     restart: on-failure
     check:
       file: node_modules/vite
