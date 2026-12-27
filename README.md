@@ -38,16 +38,19 @@ _A live Transfer Session: devices on the left, items on the right, updates on ev
 - MariaDB 11, MySQL 8, PostgreSQL, or SQLite
 - A queue worker and the Laravel scheduler
 
-## Local setup with DDEV
+## Local setup with Lerd
+
+[Lerd](https://github.com/lerd-env/lerd) runs PHP, MariaDB, and Mailpit in containers. Node.js and pnpm run on your machine.
 
 ```sh
-ddev start
-ddev exec composer setup
+lerd setup
 ```
 
-Open the DDEV URL and follow the installer. DDEV already runs Vite, both queue workers, and the scheduler.
+It reads `.lerd.yaml`, then lets you pick the steps: install the dependencies, write `.env`, migrate the database, and start Vite, both queue workers, Reverb, and the scheduler. Keep the worker steps selected. Then open https://dozobin.test and follow the installer.
 
-For demo data, run `php artisan migrate:fresh --seed`. It replaces the database with "Studio Hinoki", a small studio with five accounts, shares in every state, invites, API tokens, Transfer Sessions, and takedown reports. Every account uses the password `password`; sign in as `admin@dozobin.test` or `member@dozobin.test`.
+If a Transfer Session never shows "Live", set `REVERB_PORT` in `.env` to the value of `REVERB_SERVER_PORT`.
+
+For demo data, run `lerd php artisan migrate:fresh --seed`. It replaces the database with "Studio Hinoki", a small studio with five accounts, shares in every state, invites, API tokens, Transfer Sessions, and takedown reports. Every account uses the password `password`; sign in as `admin@dozobin.test` or `member@dozobin.test`.
 
 ## Docker production install
 

@@ -18,13 +18,13 @@ On the `installation_settings` row, not on disk: in a container the database is 
 
 While the installation is unfinished **and** the database is unreachable, sessions, the cache, and the queue fall back to the filesystem for the duration of the request. Otherwise the wizard could not render the very failure it exists to report.
 
-## Trying it on DDEV
+## Trying it on Lerd
 
-`ddev exec php artisan db:wipe --force` puts the project back to a genuine first run: no schema, no administrator, no settings. Opening the site then lands on step 1.
+`lerd php artisan db:wipe --force` puts the project back to a genuine first run: no schema, no administrator, no settings. Opening the site then lands on step 1.
 
-`ddev exec php artisan migrate:fresh --seed` restores the seeded development data and skips the wizard again, because the settings factory writes `installed_at`.
+`lerd php artisan migrate:fresh --seed` restores the seeded development data and skips the wizard again, because the settings factory writes `installed_at`.
 
-To see the failure path, point `DB_HOST` at an address that does not answer, `ddev restart`, and load the site. It reports the driver's own error within `DB_CONNECT_TIMEOUT` seconds, and sessions fall back to the filesystem so the page can render at all.
+To see the failure path, set `DB_HOST=127.0.0.1` in `.env` and load the site. Nothing listens there inside the PHP container, so the wizard reports the driver's own error at once. With an address that never answers, the page takes about four times `DB_CONNECT_TIMEOUT`, because it tries to connect several times. Sessions fall back to the filesystem so the page can render at all.
 
 ## Provisioned deployments
 
