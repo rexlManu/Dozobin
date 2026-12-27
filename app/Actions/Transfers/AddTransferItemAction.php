@@ -36,6 +36,10 @@ final class AddTransferItemAction
             }
 
             return DB::transaction(function () use ($session, $participant, $file, $body, $path): TransferItem {
+                // Must stay the first query. Inserting the item takes a shared lock on the
+                // session row, and two uploads that both hold one deadlock on the update below.
+                $session = TransferSession::query()->lockForUpdate()->findOrFail($session->id);
+
                 $item = $session->items()->create([
                     'transfer_participant_id' => $participant->id,
                     'kind' => $file === null
