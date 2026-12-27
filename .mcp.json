@@ -1,7 +1,7 @@
 {
     "mcpServers": {
         "laravel-boost": {
-            "command": "ddev",
+            "command": "lerd",
             "args": [
                 "php",
                 "artisan",
