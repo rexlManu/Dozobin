@@ -35,8 +35,15 @@ use App\Http\Controllers\TransferItemController;
 use App\Http\Controllers\TransferSocketController;
 use Illuminate\Support\Facades\Route;
 
+/*
+ * Rate limits: always give `throttle` a name as its third value. Without one,
+ * Laravel counts every such route together for each visitor, so ten uploads
+ * would use up the ten tries for a share password or a sign-in.
+ */
+
 Route::get('/robots.txt', RobotsController::class)->name('seo.robots');
 Route::get('/sitemap.xml', SitemapController::class)->name('seo.sitemap');
+
 Route::get('/ready', ReadinessController::class)->name('ready');
 
 /*
@@ -46,9 +53,9 @@ Route::get('/ready', ReadinessController::class)->name('ready');
 Route::prefix('install')->name('install.')->group(function (): void {
     Route::redirect('/', '/install/database')->middleware('install.pending');
     Route::get('/database', [InstallPageController::class, 'database'])->middleware('install.pending:database')->name('database');
-    Route::post('/database', [InstallDatabaseController::class, 'store'])->middleware(['install.pending:database', 'throttle:10,1'])->name('database.store');
+    Route::post('/database', [InstallDatabaseController::class, 'store'])->middleware(['install.pending:database', 'throttle:10,1,install.database.store:'])->name('database.store');
     Route::get('/account', [InstallPageController::class, 'account'])->middleware('install.pending:account')->name('account');
-    Route::post('/account', [AdministratorController::class, 'store'])->middleware(['install.pending:account', 'throttle:10,1'])->name('account.store');
+    Route::post('/account', [AdministratorController::class, 'store'])->middleware(['install.pending:account', 'throttle:10,1,install.account.store:'])->name('account.store');
     Route::get('/settings', [InstallPageController::class, 'settings'])->middleware('install.pending:settings')->name('settings');
     Route::post('/settings', [InstallationController::class, 'store'])->middleware('install.pending:settings')->name('settings.store');
 });
@@ -57,21 +64,21 @@ Route::get('/', HomeController::class)->name('home');
 Route::get('/terms', [LegalPageController::class, 'terms'])->name('legal.terms');
 Route::get('/privacy', [LegalPageController::class, 'privacy'])->name('legal.privacy');
 Route::get('/takedown', [LegalPageController::class, 'takedown'])->name('takedown.create');
-Route::post('/takedown', [TakedownRequestController::class, 'store'])->middleware('throttle:5,1')->name('takedown.store');
+Route::post('/takedown', [TakedownRequestController::class, 'store'])->middleware('throttle:5,1,takedown.store:')->name('takedown.store');
 Route::get('/s/{share}', [PublicShareController::class, 'showFile'])->name('shares.show');
 Route::get('/p/{share}', [PublicShareController::class, 'showPaste'])->name('pastes.show');
 Route::get('/avatars/{user}', AvatarController::class)->name('avatars.show');
-Route::post('/shares/{share}/unlock', [PublicShareController::class, 'unlock'])->middleware('throttle:10,1')->name('shares.unlock');
+Route::post('/shares/{share}/unlock', [PublicShareController::class, 'unlock'])->middleware('throttle:10,1,shares.unlock:')->name('shares.unlock');
 Route::get('/shares/{share}/content', [PublicShareController::class, 'content'])->name('shares.content');
 Route::get('/shares/{share}/download', [PublicShareController::class, 'download'])->name('shares.download');
 
-Route::post('/shares/files', [ShareController::class, 'storeFile'])->middleware('throttle:30,1')->name('shares.files.store');
-Route::post('/shares/pastes', [ShareController::class, 'storePaste'])->middleware('throttle:60,1')->name('shares.pastes.store');
+Route::post('/shares/files', [ShareController::class, 'storeFile'])->middleware('throttle:30,1,shares.files.store:')->name('shares.files.store');
+Route::post('/shares/pastes', [ShareController::class, 'storePaste'])->middleware('throttle:60,1,shares.pastes.store:')->name('shares.pastes.store');
 
 Route::get('/transfer', [TransferController::class, 'index'])->name('transfer.lobby');
-Route::post('/transfers', [TransferController::class, 'store'])->middleware('throttle:20,1')->name('transfers.store');
-Route::post('/transfers/join', [TransferController::class, 'join'])->middleware('throttle:30,1')->name('transfers.join');
-Route::post('/transfers/socket-auth', TransferSocketController::class)->middleware('throttle:60,1')->name('transfers.socket-auth');
+Route::post('/transfers', [TransferController::class, 'store'])->middleware('throttle:20,1,transfers.store:')->name('transfers.store');
+Route::post('/transfers/join', [TransferController::class, 'join'])->middleware('throttle:30,1,transfers.join:')->name('transfers.join');
+Route::post('/transfers/socket-auth', TransferSocketController::class)->middleware('throttle:60,1,transfers.socket-auth:')->name('transfers.socket-auth');
 Route::get('/transfer/{transferSession}', [TransferController::class, 'show'])->name('transfers.show');
 Route::post('/transfers/{transferSession}/touch', [TransferController::class, 'touch'])->name('transfers.touch');
 Route::delete('/transfers/{transferSession}/leave', [TransferController::class, 'leave'])->name('transfers.leave');
@@ -81,11 +88,11 @@ Route::get('/transfer-items/{transferItem}/content', [TransferItemController::cl
 
 Route::middleware('guest')->group(function (): void {
     Route::get('/signin', [AuthPageController::class, 'signIn'])->name('signin');
-    Route::post('/signin', [AuthController::class, 'login'])->middleware('throttle:10,1')->name('login');
+    Route::post('/signin', [AuthController::class, 'login'])->middleware('throttle:10,1,login:')->name('login');
     Route::get('/register', [AuthPageController::class, 'register'])->name('register');
-    Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:5,1')->name('register.store');
+    Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:5,1,register.store:')->name('register.store');
     Route::get('/reset', [AuthPageController::class, 'reset'])->name('password.request');
-    Route::post('/reset', PasswordResetLinkController::class)->middleware('throttle:6,1')->name('password.email');
+    Route::post('/reset', PasswordResetLinkController::class)->middleware('throttle:6,1,password.email:')->name('password.email');
 });
 
 Route::middleware('auth')->group(function (): void {

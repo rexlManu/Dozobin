@@ -49,3 +49,19 @@ it('does not expose protected file metadata or content', function (): void {
 
     $this->get("/shares/{$share->slug}/content")->assertForbidden();
 });
+
+it('counts rate limits per action, so sharing never blocks an unlock or a sign-in', function (): void {
+    $share = Share::factory()->protected('correct horse')->create();
+
+    foreach (range(1, 10) as $number) {
+        $this->postJson('/shares/pastes', ['body' => "Paste {$number}", 'paste_type' => 'text', 'expiration' => '1d'])
+            ->assertSuccessful();
+    }
+
+    foreach (range(1, 10) as $attempt) {
+        $this->postJson("/shares/{$share->slug}/unlock", ['password' => 'wrong'])->assertUnprocessable();
+    }
+
+    $this->postJson("/shares/{$share->slug}/unlock", ['password' => 'correct horse'])->assertTooManyRequests();
+    $this->postJson('/signin', ['email' => 'nobody@dozobin.test', 'password' => 'wrong'])->assertUnprocessable();
+});
