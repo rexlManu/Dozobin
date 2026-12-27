@@ -38,7 +38,7 @@ export function ExpiryLabel({
         return (
             <span
                 className={cn(
-                    'inline-flex items-center gap-1.5 text-destructive',
+                    'inline-flex items-center gap-1.5 text-muted-foreground',
                     className,
                 )}
             >
@@ -89,7 +89,7 @@ export function Countdown({
         <span
             className={cn(
                 'tabular-nums',
-                urgent ? 'text-destructive' : 'text-foreground',
+                urgent ? 'text-warn' : 'text-foreground',
                 className,
             )}
         >

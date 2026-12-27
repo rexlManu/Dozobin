@@ -22,7 +22,6 @@ function SignInContent() {
     return (
         <Panel
             title="Sign in"
-            greeting="Welcome back."
             intro="Members get a Library, settings and API tokens. You can share without an account."
             footer={
                 <>
@@ -82,7 +81,7 @@ function SignInContent() {
                 </FieldGroup>
             </form>
             {development && (
-                <div className="mt-5 rounded-[18px] bg-sunken px-4 py-3 text-[13px] leading-relaxed text-muted-foreground">
+                <div className="mt-5 rounded-md bg-sunken px-3.5 py-3 text-[13px] leading-relaxed text-muted-foreground">
                     <p className="font-bold text-foreground">
                         Local seeded accounts
                     </p>

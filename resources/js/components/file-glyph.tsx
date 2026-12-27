@@ -12,6 +12,7 @@ import {
 import { ARCHIVE_EXTENSIONS } from '@/lib/detect';
 import { fileExtension } from '@/lib/format';
 import { cn } from '@/lib/utils';
+
 const CODE = new Set([
     'ts',
     'tsx',

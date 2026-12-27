@@ -1,6 +1,5 @@
 import { usePage } from '@inertiajs/react';
 import { ArrowUpRight } from '@phosphor-icons/react';
-import { Wordmark } from '@/components/brand';
 import { useOrigin } from '@/hooks/use-origin';
 import { Link } from '@/lib/navigation';
 import { cn } from '@/lib/utils';
@@ -10,9 +9,8 @@ import type { SharedPageProps } from '@/types';
 const SHARE_PATH = /^\/[sp]\/[A-Za-z0-9]+$/;
 
 /**
- * The street under the city: it starts in the colour of the building bases,
- * so the page ends on solid ground. It holds the legal pages and the takedown
- * form. On a share page, "Report content" carries that page's link.
+ * One quiet line at the end of every page: the legal pages, the takedown form
+ * and the source. On a share page, "Report content" carries that page's link.
  */
 export function SiteFooter({
     phoneNav = true,
@@ -30,60 +28,50 @@ export function SiteFooter({
             : '/takedown';
 
     const links = [
-        { to: '/terms', label: 'Terms of Service' },
-        { to: '/privacy', label: 'Privacy Policy' },
+        { to: '/terms', label: 'Terms' },
+        { to: '/privacy', label: 'Privacy' },
         { to: report, label: 'Report content' },
     ];
+
+    const linkClass = 'transition-colors hover:text-foreground';
 
     return (
         <footer
             className={cn(
-                'bg-linear-to-b from-[#100c16] to-[#06050d] to-60%',
-                phoneNav && 'pb-24 md:pb-0',
+                'border-t border-border bg-background',
+                phoneNav && 'pb-20 md:pb-0',
             )}
         >
-            <div className="rail flex flex-col gap-6 pt-8 pb-9 sm:flex-row sm:items-start sm:justify-between sm:pt-10">
-                <div className="grid content-start gap-3">
-                    <Wordmark />
-                    <p className="max-w-[34ch] text-muted-foreground">
-                        Files, text and Transfer Sessions. Every link is
-                        unlisted and can expire.
-                    </p>
-                </div>
+            <div className="rail flex flex-wrap items-center gap-x-6 gap-y-2.5 py-5 text-[13px] text-muted-foreground">
+                <span className="max-sm:w-full">
+                    © {new Date(serverNow).getFullYear()} {name}
+                </span>
                 <nav
                     aria-label="Legal"
-                    className="flex flex-wrap gap-x-6 gap-y-2.5 sm:flex-col sm:items-end"
+                    className="flex flex-wrap gap-x-5 gap-y-2.5"
                 >
                     {links.map((link) => (
                         <Link
                             key={link.label}
                             to={link.to}
-                            className="w-fit font-bold text-foreground/85 transition-colors hover:text-foreground"
+                            className={linkClass}
                         >
                             {link.label}
                         </Link>
                     ))}
                 </nav>
-            </div>
-            <div className="rail">
-                <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-white/[0.06] py-5 text-[13px] text-muted-foreground">
-                    <span>
-                        © {new Date(serverNow).getFullYear()} {name}
-                    </span>
-                    <a
-                        href={sourceUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex items-center gap-1 font-bold transition-colors hover:text-foreground"
-                    >
-                        Runs on Dōzobin, open source
-                        <ArrowUpRight
-                            aria-hidden
-                            weight="bold"
-                            className="size-3.5"
-                        />
-                    </a>
-                </div>
+                <a
+                    href={sourceUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className={cn(
+                        'inline-flex items-center gap-1 sm:ml-auto',
+                        linkClass,
+                    )}
+                >
+                    Source code
+                    <ArrowUpRight aria-hidden className="size-3.5" />
+                </a>
             </div>
         </footer>
     );

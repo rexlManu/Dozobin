@@ -13,7 +13,7 @@ export interface ShareOptionsValue {
 }
 
 /**
- * Expiry and password for the shares about to be made, as two chip rows. Every
+ * Expiry and password for the shares about to be made, as two chip groups. Every
  * window the installation knows is shown; the ones this account cannot use stay
  * visible but disabled, so a Guest can see what signing in adds.
  */
@@ -39,7 +39,7 @@ export function ShareOptions({
     );
 
     return (
-        <div className="flex flex-wrap gap-x-9 gap-y-5">
+        <div className="grid gap-5">
             <div className="grid gap-2">
                 <span className="label-meta flex items-center gap-1.5">
                     <Hourglass className="size-4" /> Link stays for
@@ -64,7 +64,7 @@ export function ShareOptions({
                 <span className="label-meta flex items-center gap-1.5">
                     <Lock className="size-4" /> Password
                 </span>
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="grid gap-2">
                     <ChipGroup
                         label="Password"
                         value={protectionOn ? 'on' : 'off'}
@@ -86,7 +86,7 @@ export function ShareOptions({
                         ]}
                     />
                     {protectionOn && (
-                        <div className="relative w-64 max-w-full">
+                        <div className="relative">
                             <label htmlFor={passwordId} className="sr-only">
                                 Share password
                             </label>
@@ -96,7 +96,7 @@ export function ShareOptions({
                                 type={reveal ? 'text' : 'password'}
                                 autoComplete="new-password"
                                 placeholder="Password for the recipient"
-                                className="h-9 rounded-[13px] pr-10 text-[14px] md:text-[14px]"
+                                className="pr-10"
                                 value={value.password ?? ''}
                                 onChange={(event) =>
                                     onChange({
@@ -109,7 +109,7 @@ export function ShareOptions({
                                 type="button"
                                 variant="ghost"
                                 size="icon-xs"
-                                className="absolute top-1/2 right-1 -translate-y-1/2 hover:-translate-y-1/2 active:-translate-y-1/2"
+                                className="absolute top-1/2 right-1 -translate-y-1/2"
                                 aria-label={
                                     reveal ? 'Hide password' : 'Show password'
                                 }

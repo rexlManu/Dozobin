@@ -8,15 +8,16 @@ import { Button } from '@/components/ui/button';
 import { useOrigin } from '@/hooks/use-origin';
 import { maskApiToken } from '@/lib/api-token';
 import { downloadText } from '@/lib/download';
+import { Link } from '@/lib/navigation';
 import type { SharedPageProps } from '@/types';
 
 function SharexContent() {
     const account = usePage<SharedPageProps>().props.auth.user;
     const origin = useOrigin();
 
-    const sharexConfig = useMemo(() => {
-        const token = account?.tokens.find((t) => !t.revoked);
+    const token = account?.tokens.find((t) => !t.revoked);
 
+    const sharexConfig = useMemo(() => {
         return JSON.stringify(
             {
                 Version: '17.0.0',
@@ -36,7 +37,7 @@ function SharexContent() {
             null,
             2,
         );
-    }, [account, origin]);
+    }, [account?.defaultExpiration, token, origin]);
 
     if (!account) {
         return null;
@@ -47,19 +48,19 @@ function SharexContent() {
             title="ShareX"
             description="ShareX uploads through the API with one of your tokens. Each upload becomes a regular File Share."
         >
-            <div className="grid gap-2 rounded-[22px] bg-linear-to-b from-night to-[#0b0a18] p-2">
-                <div className="flex flex-wrap items-center gap-2 py-1 pr-1 pl-4">
+            <div className="overflow-hidden rounded-lg border border-border bg-sunken">
+                <div className="flex flex-wrap items-center gap-2 border-b border-border py-2 pr-2 pl-4">
                     <p className="mr-auto font-mono text-[13px] text-muted-foreground">
                         dozobin.sxcu
                     </p>
                     <div className="flex gap-2">
                         <CopyButton
                             value={sharexConfig}
+                            variant="ghost"
                             size="sm"
                             label="Copy config"
                         />
                         <Button
-                            variant="outline"
                             size="sm"
                             onClick={() =>
                                 downloadText(sharexConfig, 'dozobin.sxcu')
@@ -69,13 +70,26 @@ function SharexContent() {
                         </Button>
                     </div>
                 </div>
-                <pre className="scrollbar-slim overflow-x-auto rounded-[16px] bg-background/40 px-4 py-3.5 font-mono text-[13px] leading-[1.7]">
+                <pre className="scrollbar-slim overflow-x-auto px-4 py-3.5 font-mono text-[13px] leading-[1.7]">
                     {sharexConfig}
                 </pre>
             </div>
             <p className="text-[14px] text-muted-foreground">
-                The token is masked here. Put a real token in the Authorization
-                header before you import the file.
+                {token ? (
+                    'The token is masked here. Put a real token in the Authorization header before you import the file.'
+                ) : (
+                    <>
+                        You have no active token.{' '}
+                        <Link
+                            to="/settings/tokens"
+                            className="font-bold text-foreground underline decoration-border-strong underline-offset-4"
+                        >
+                            Create an API token
+                        </Link>{' '}
+                        and put it in the Authorization header before you import
+                        the file.
+                    </>
+                )}
             </p>
         </SettingsCard>
     );

@@ -103,15 +103,15 @@ export function CodeBlock({
         <div
             className={cn(
                 // An absolute line height, so the smaller gutter numerals inherit
-                // the same 22px rows as the code instead of drifting up.
-                'relative flex text-[13px] leading-[1.375rem]',
+                // the same 24px rows as the code instead of drifting up.
+                'relative flex text-[14px] leading-6',
                 className,
             )}
         >
             {showNumbers && (
                 <div
                     aria-hidden
-                    className="shrink-0 bg-sunken/60 px-3 py-4 text-right font-mono text-[12px] text-muted-foreground/70 select-none"
+                    className="shrink-0 bg-sunken/60 px-3 py-4 text-right font-mono text-[12px] text-muted-foreground select-none"
                 >
                     {lines.map((_, index) => (
                         <div key={index}>{index + 1}</div>
@@ -119,12 +119,14 @@ export function CodeBlock({
                 </div>
             )}
             <div className="min-w-0 flex-1 scrollbar-slim overflow-x-auto">
-                {html === null ? (
-                    <pre className="px-4 py-4 font-mono text-muted-foreground/60">
-                        <code>{code}</code>
-                    </pre>
-                ) : html === '' ? (
-                    <pre className="px-4 py-4 font-mono">
+                {!html ? (
+                    // Readable at once; the colors arrive with the highlighter.
+                    <pre
+                        className={cn(
+                            'px-4 py-4 font-mono',
+                            wrap && 'break-words whitespace-pre-wrap',
+                        )}
+                    >
                         <code>{code}</code>
                     </pre>
                 ) : (

@@ -1,9 +1,12 @@
 <?php
 
+use App\Actions\Transfers\AddTransferItemAction;
 use App\Models\InstallationSetting;
 use App\Models\TransferItem;
+use App\Models\TransferParticipant;
 use App\Models\TransferSession;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -33,6 +36,17 @@ it('creates, joins, and adds items to a transfer session', function (): void {
     $this->postJson("/transfers/{$code}/touch", ['note' => 'downloaded capture.png'])
         ->assertOk();
     $this->assertDatabaseHas('transfer_activities', ['description' => 'downloaded capture.png']);
+});
+
+it('claims the session before it adds an item, so parallel uploads cannot deadlock', function (): void {
+    $session = TransferSession::factory()->create();
+    $participant = TransferParticipant::factory()->create(['transfer_session_id' => $session->id]);
+
+    DB::enableQueryLog();
+    app(AddTransferItemAction::class)->handle($session, $participant, null, 'Across devices');
+
+    // SQLite cannot deadlock, so this checks the order that prevents it.
+    expect(DB::getQueryLog()[0]['query'])->toStartWith('select * from "transfer_sessions"');
 });
 
 it('provides transfer items to the page as a plain array', function (): void {

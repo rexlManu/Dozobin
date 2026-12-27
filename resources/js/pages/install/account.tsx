@@ -2,12 +2,7 @@ import { useForm } from '@inertiajs/react';
 import { AppProviders } from '@/components/app-providers';
 import { InstallShell } from '@/components/install-shell';
 import { Button } from '@/components/ui/button';
-import {
-    Field,
-    FieldError,
-    FieldGroup,
-    FieldLabel,
-} from '@/components/ui/field';
+import { Field, FieldError, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 
 function AccountContent() {
@@ -32,73 +27,71 @@ function AccountContent() {
                             form.reset('password', 'password_confirmation'),
                     });
                 }}
-                className="max-w-[24.5rem]"
+                className="grid gap-x-5 gap-y-6 sm:grid-cols-2"
             >
-                <FieldGroup>
-                    <Field data-invalid={Boolean(form.errors.name)}>
-                        <FieldLabel htmlFor="install-name">Name</FieldLabel>
-                        <Input
-                            id="install-name"
-                            autoComplete="name"
-                            value={form.data.name}
-                            aria-invalid={Boolean(form.errors.name)}
-                            onChange={(event) =>
-                                form.setData('name', event.target.value)
-                            }
-                        />
-                        <FieldError>{form.errors.name}</FieldError>
-                    </Field>
-                    <Field data-invalid={Boolean(form.errors.email)}>
-                        <FieldLabel htmlFor="install-email">Email</FieldLabel>
-                        <Input
-                            id="install-email"
-                            type="email"
-                            autoComplete="email"
-                            value={form.data.email}
-                            aria-invalid={Boolean(form.errors.email)}
-                            onChange={(event) =>
-                                form.setData('email', event.target.value)
-                            }
-                        />
-                        <FieldError>{form.errors.email}</FieldError>
-                    </Field>
-                    <Field data-invalid={Boolean(form.errors.password)}>
-                        <FieldLabel htmlFor="install-password">
-                            Password
-                        </FieldLabel>
-                        <Input
-                            id="install-password"
-                            type="password"
-                            autoComplete="new-password"
-                            value={form.data.password}
-                            aria-invalid={Boolean(form.errors.password)}
-                            onChange={(event) =>
-                                form.setData('password', event.target.value)
-                            }
-                        />
-                        <FieldError>{form.errors.password}</FieldError>
-                    </Field>
-                    <Field>
-                        <FieldLabel htmlFor="install-confirmation">
-                            Confirm password
-                        </FieldLabel>
-                        <Input
-                            id="install-confirmation"
-                            type="password"
-                            autoComplete="new-password"
-                            value={form.data.password_confirmation}
-                            onChange={(event) =>
-                                form.setData(
-                                    'password_confirmation',
-                                    event.target.value,
-                                )
-                            }
-                        />
-                    </Field>
+                <Field data-invalid={Boolean(form.errors.name)}>
+                    <FieldLabel htmlFor="install-name">Name</FieldLabel>
+                    <Input
+                        id="install-name"
+                        autoComplete="name"
+                        value={form.data.name}
+                        aria-invalid={Boolean(form.errors.name)}
+                        onChange={(event) =>
+                            form.setData('name', event.target.value)
+                        }
+                    />
+                    <FieldError>{form.errors.name}</FieldError>
+                </Field>
+                <Field data-invalid={Boolean(form.errors.email)}>
+                    <FieldLabel htmlFor="install-email">Email</FieldLabel>
+                    <Input
+                        id="install-email"
+                        type="email"
+                        autoComplete="email"
+                        value={form.data.email}
+                        aria-invalid={Boolean(form.errors.email)}
+                        onChange={(event) =>
+                            form.setData('email', event.target.value)
+                        }
+                    />
+                    <FieldError>{form.errors.email}</FieldError>
+                </Field>
+                <Field data-invalid={Boolean(form.errors.password)}>
+                    <FieldLabel htmlFor="install-password">Password</FieldLabel>
+                    <Input
+                        id="install-password"
+                        type="password"
+                        autoComplete="new-password"
+                        value={form.data.password}
+                        aria-invalid={Boolean(form.errors.password)}
+                        onChange={(event) =>
+                            form.setData('password', event.target.value)
+                        }
+                    />
+                    <FieldError>{form.errors.password}</FieldError>
+                </Field>
+                <Field>
+                    <FieldLabel htmlFor="install-confirmation">
+                        Confirm password
+                    </FieldLabel>
+                    <Input
+                        id="install-confirmation"
+                        type="password"
+                        autoComplete="new-password"
+                        value={form.data.password_confirmation}
+                        onChange={(event) =>
+                            form.setData(
+                                'password_confirmation',
+                                event.target.value,
+                            )
+                        }
+                    />
+                </Field>
+                <div className="sm:col-span-2">
                     <Button type="submit" size="lg" disabled={form.processing}>
                         Create administrator
                     </Button>
-                </FieldGroup>
+                </div>
             </form>
         </InstallShell>
     );

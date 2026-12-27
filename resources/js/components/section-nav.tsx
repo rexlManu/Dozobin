@@ -8,21 +8,19 @@ export function isUnder(path: string, prefix: string): boolean {
 }
 
 /**
- * A row of pills that scrolls sideways when it does not fit, with the active
- * pill scrolled into view on load so a phone shows where you are.
+ * The underlined tabs below a page title, for the sections of Settings and
+ * Administration. The row scrolls sideways when it does not fit, with the
+ * active tab scrolled into view on load so a phone shows where you are.
  */
-export function PillNav({
+export function SectionNav({
     label,
     items,
     path,
-    track = false,
 }: {
     label: string;
     /** `badge` shows a small count, for example open reports. */
     items: { to: string; match?: string; label: string; badge?: number }[];
     path: string;
-    /** Draw the row as a segment track, for the settings tabs under the main pills. */
-    track?: boolean;
 }) {
     const row = useRef<HTMLElement>(null);
 
@@ -43,14 +41,9 @@ export function PillNav({
         <nav
             ref={row}
             aria-label={label}
-            className="-mx-4 scrollbar-slim overflow-x-auto px-4 sm:mx-0 sm:px-0"
+            className="-mx-4 [scrollbar-width:none] overflow-x-auto px-4 sm:mx-0 sm:px-0"
         >
-            <div
-                className={cn(
-                    'flex w-max gap-1',
-                    track && 'rounded-[16px] bg-sunken p-1',
-                )}
-            >
+            <div className="flex w-max min-w-full gap-5 border-b border-border">
                 {items.map((item) => {
                     const active = isUnder(path, item.match ?? item.to);
 
@@ -60,23 +53,17 @@ export function PillNav({
                             to={item.to}
                             aria-current={active ? 'page' : undefined}
                             className={cn(
-                                'inline-flex shrink-0 items-center gap-1.5 font-bold whitespace-nowrap transition-colors',
-                                track
-                                    ? 'rounded-[12px] px-3.5 py-1.5 text-[14px]'
-                                    : 'rounded-[14px] px-3.5 py-2 text-[15px]',
+                                '-mb-px inline-flex h-11 shrink-0 items-center gap-1.5 border-b-2 text-[14px] font-bold whitespace-nowrap transition-colors focus-visible:-outline-offset-2',
                                 active
-                                    ? track
-                                        ? 'bg-lavender text-night'
-                                        : 'bg-foreground text-night'
-                                    : 'text-muted-foreground hover:text-foreground',
-                                !active && !track && 'hover:bg-sunken',
+                                    ? 'border-lavender text-foreground'
+                                    : 'border-transparent text-muted-foreground hover:text-foreground',
                             )}
                         >
                             {item.label}
                             {item.badge !== undefined && item.badge > 0 && (
                                 <span
                                     aria-label={`${item.badge} open`}
-                                    className="rounded-full bg-primary px-1.5 text-[12px] leading-[18px] text-primary-foreground tabular-nums"
+                                    className="rounded-full bg-warn-soft px-1.5 text-[12px] leading-[18px] text-lamp tabular-nums"
                                 >
                                     {item.badge}
                                 </span>

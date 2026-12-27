@@ -11,11 +11,11 @@ import {
 } from '@phosphor-icons/react';
 import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
-import { AdminCard, AdminLayout, Tag } from '@/components/admin-layout';
+import { AdminLayout, AdminPanel, Tag } from '@/components/admin-layout';
 import {
     GuardedItem,
-    RoleChip,
-    StatusChip,
+    RoleLabel,
+    StatusLabel,
     UsageBar,
     useUserActions,
 } from '@/components/admin-user-controls';
@@ -79,111 +79,106 @@ function AdminUserContent({
 
     return (
         <>
-            <div className="flex flex-col gap-7">
-                <div>
-                    <Link
-                        to="/admin/users"
-                        className="inline-flex items-center gap-1.5 text-[14px] font-bold text-muted-foreground transition-colors hover:text-foreground"
-                    >
-                        <ArrowLeft className="size-4" /> All users
-                    </Link>
-
-                    <div className="mt-4 flex flex-wrap items-center gap-4">
-                        <Avatar className="size-14">
-                            <AvatarImage src={account.avatarSrc} alt="" />
-                            <AvatarFallback className="text-[16px]">
-                                {initials(account.name)}
-                            </AvatarFallback>
-                        </Avatar>
-                        <div className="min-w-0 flex-1">
-                            <h2 className="text-[22px] leading-tight font-bold break-words">
+            {/* The actions share the first line with the back link on a phone,
+                and sit across from the name from `sm` up. */}
+            <header className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-4">
+                <Link
+                    to="/admin/users"
+                    className="inline-flex w-fit items-center gap-1.5 text-[14px] font-bold text-muted-foreground transition-colors hover:text-foreground sm:col-span-2"
+                >
+                    <ArrowLeft className="size-4" /> All users
+                </Link>
+                <div className="flex min-w-0 items-center gap-3.5 max-sm:order-last max-sm:col-span-2">
+                    <Avatar className="size-12">
+                        <AvatarImage src={account.avatarSrc} alt="" />
+                        <AvatarFallback className="text-[15px]">
+                            {initials(account.name)}
+                        </AvatarFallback>
+                    </Avatar>
+                    <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                            <h2 className="text-[20px] leading-tight font-bold break-words">
                                 {account.name}
                             </h2>
-                            <p className="mt-0.5 text-[14px] text-muted-foreground">
-                                <span className="break-all">
-                                    {account.email}
-                                </span>{' '}
-                                ·{' '}
-                                <span className="whitespace-nowrap">
-                                    joined {formatDateTime(account.createdAt)}
-                                </span>
-                            </p>
-                            <div className="mt-2 flex flex-wrap gap-1.5">
-                                <RoleChip role={account.role} />
-                                <StatusChip account={account} now={now} />
-                            </div>
+                            {account.status === 'suspended' && (
+                                <StatusLabel account={account} now={now} />
+                            )}
                         </div>
-
-                        <div className="flex items-center gap-2 max-sm:w-full">
-                            <Button
-                                variant="outline"
-                                size="sm"
-                                onClick={() => impersonate(account)}
-                            >
-                                <Eye /> View as
-                            </Button>
-                            <DropdownMenu>
-                                <DropdownMenuTrigger asChild>
-                                    <Button
-                                        variant="ghost"
-                                        size="icon-sm"
-                                        aria-label="Account actions"
-                                    >
-                                        <DotsThree weight="bold" />
-                                    </Button>
-                                </DropdownMenuTrigger>
-                                <DropdownMenuContent
-                                    align="end"
-                                    className="w-52"
-                                >
-                                    <GuardedItem
-                                        reason={guard(account.id, {
-                                            role:
-                                                account.role === 'admin'
-                                                    ? 'member'
-                                                    : 'admin',
-                                        })}
-                                        onSelect={() => toggleRole(account)}
-                                    >
-                                        <ShieldCheck />
-                                        {account.role === 'admin'
-                                            ? 'Make member'
-                                            : 'Make administrator'}
-                                    </GuardedItem>
-                                    <GuardedItem
-                                        reason={guard(account.id, {
-                                            status:
-                                                account.status === 'active'
-                                                    ? 'suspended'
-                                                    : 'active',
-                                        })}
-                                        onSelect={() => toggleStatus(account)}
-                                    >
-                                        <Prohibit />
-                                        {account.status === 'active'
-                                            ? 'Suspend'
-                                            : 'Reactivate'}
-                                    </GuardedItem>
-                                    <DropdownMenuSeparator />
-                                    <GuardedItem
-                                        variant="destructive"
-                                        reason={guard(account.id, {
-                                            deleted: true,
-                                        })}
-                                        onSelect={() => void deleteOne(account)}
-                                    >
-                                        <Trash /> Delete account
-                                    </GuardedItem>
-                                </DropdownMenuContent>
-                            </DropdownMenu>
-                        </div>
+                        <p className="mt-0.5 text-[14px] text-muted-foreground">
+                            <RoleLabel role={account.role} /> ·{' '}
+                            <span className="break-all">{account.email}</span> ·{' '}
+                            <span className="whitespace-nowrap">
+                                joined {formatDateTime(account.createdAt)}
+                            </span>
+                        </p>
                     </div>
                 </div>
+                <div className="flex items-center gap-1.5">
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => impersonate(account)}
+                    >
+                        <Eye /> View as
+                    </Button>
+                    <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                            <Button
+                                variant="ghost"
+                                size="icon-sm"
+                                aria-label="Account actions"
+                            >
+                                <DotsThree weight="bold" />
+                            </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end" className="w-52">
+                            <GuardedItem
+                                reason={guard(account.id, {
+                                    role:
+                                        account.role === 'admin'
+                                            ? 'member'
+                                            : 'admin',
+                                })}
+                                onSelect={() => toggleRole(account)}
+                            >
+                                <ShieldCheck />
+                                {account.role === 'admin'
+                                    ? 'Make member'
+                                    : 'Make administrator'}
+                            </GuardedItem>
+                            <GuardedItem
+                                reason={guard(account.id, {
+                                    status:
+                                        account.status === 'active'
+                                            ? 'suspended'
+                                            : 'active',
+                                })}
+                                onSelect={() => toggleStatus(account)}
+                            >
+                                <Prohibit />
+                                {account.status === 'active'
+                                    ? 'Suspend'
+                                    : 'Reactivate'}
+                            </GuardedItem>
+                            <DropdownMenuSeparator />
+                            <GuardedItem
+                                variant="destructive"
+                                reason={guard(account.id, {
+                                    deleted: true,
+                                })}
+                                onSelect={() => void deleteOne(account)}
+                            >
+                                <Trash /> Delete account
+                            </GuardedItem>
+                        </DropdownMenuContent>
+                    </DropdownMenu>
+                </div>
+            </header>
 
-                <AdminCard className="flex flex-wrap items-end justify-between gap-x-10 gap-y-5">
+            <AdminPanel title="Storage">
+                <div className="flex flex-wrap items-center justify-between gap-x-10 gap-y-5 px-5 py-4">
                     <div className="min-w-0 flex-1 basis-60">
-                        <h3 className="text-[17px] font-bold">Storage</h3>
-                        <div className="mt-3 max-w-sm">
+                        <div className="max-w-sm">
                             <UsageBar account={account} />
                         </div>
                         {drifted && (
@@ -193,15 +188,15 @@ function AdminUserContent({
                             </p>
                         )}
                     </div>
-                    <div className="flex flex-wrap items-end gap-2">
-                        <div className="flex flex-col gap-1.5">
+                    <div className="flex flex-wrap items-center gap-2">
+                        <div className="flex items-center gap-2.5">
                             <label htmlFor="quota" className="label-meta">
                                 Quota in GB
                             </label>
                             <Input
                                 id="quota"
                                 inputMode="decimal"
-                                className="w-[9rem]"
+                                className="w-[6rem]"
                                 placeholder={String(
                                     Math.round(
                                         (account.storageLimit / 1024 ** 3) * 10,
@@ -254,13 +249,15 @@ function AdminUserContent({
                             </Button>
                         )}
                     </div>
-                </AdminCard>
+                </div>
+            </AdminPanel>
 
+            <div className="grid gap-5 lg:grid-cols-2 lg:items-start">
                 {/*
                   Uploads have their own page with the full filters. Here we show
-                  the four most recent, which is enough to answer "who is this?".
+                  the most recent, which is enough to answer "who is this?".
                 */}
-                <Section
+                <ListPanel
                     title="Uploads"
                     count={owned.length}
                     action={
@@ -273,17 +270,14 @@ function AdminUserContent({
                             </Link>
                         )
                     }
-                    empty={
-                        owned.length === 0 &&
-                        'This account has never shared anything.'
-                    }
+                    empty="This account has never shared anything."
                 >
                     {recent.map((share) => (
                         <li
                             key={share.id}
-                            className="flex items-center gap-3 rounded-[20px] bg-card px-3.5 py-2.5"
+                            className="flex items-center gap-3 px-5 py-2.5"
                         >
-                            <span className="grid size-10 shrink-0 place-items-center rounded-[14px_16px_12px_18px] bg-sunken text-lavender">
+                            <span className="grid size-9 shrink-0 place-items-center rounded-md bg-sunken text-muted-foreground">
                                 <FileGlyph
                                     mime={
                                         share.kind === 'file'
@@ -295,7 +289,7 @@ function AdminUserContent({
                                             ? share.filename
                                             : 'paste'
                                     }
-                                    className="size-5"
+                                    className="size-[18px]"
                                 />
                             </span>
                             <span className="grid min-w-0 flex-1">
@@ -316,133 +310,122 @@ function AdminUserContent({
                             />
                         </li>
                     ))}
-                    {owned.length > recent.length && (
-                        <li className="px-3.5 py-1">
-                            <Link
-                                to={`/admin/users/${account.id}/uploads`}
-                                className="text-[14px] font-bold text-muted-foreground hover:text-foreground"
-                            >
-                                {owned.length - recent.length} more
-                            </Link>
-                        </li>
-                    )}
-                </Section>
+                </ListPanel>
 
-                <Section
-                    title="Login sessions"
-                    count={account.sessions.length}
-                    empty={
-                        account.sessions.length === 0 &&
-                        'Nobody is signed in on this account right now.'
-                    }
-                >
-                    {account.sessions.map((session) => (
-                        <li
-                            key={session.id}
-                            className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-[20px] bg-card px-4 py-3"
-                        >
-                            <div className="min-w-0 flex-1">
-                                <p className="font-bold">{session.device}</p>
-                                <p className="text-[13px] text-muted-foreground">
-                                    {session.browser} · {session.location} ·{' '}
-                                    {relativeTime(session.lastSeenAt, now)}
-                                </p>
-                            </div>
-                            <Button
-                                variant="ghost"
-                                size="sm"
-                                onClick={() => {
-                                    router.delete(
-                                        `/admin/users/${account.id}/sessions/${session.id}`,
-                                        {
-                                            preserveScroll: true,
-                                            onSuccess: () =>
-                                                toast(
-                                                    `Signed ${account.name} out of ${session.device}`,
-                                                ),
-                                        },
-                                    );
-                                }}
+                <div className="grid min-w-0 gap-5">
+                    <ListPanel
+                        title="Login sessions"
+                        count={account.sessions.length}
+                        empty="Nobody is signed in on this account right now."
+                    >
+                        {account.sessions.map((session) => (
+                            <li
+                                key={session.id}
+                                className="flex items-center gap-3 px-5 py-3"
                             >
-                                End session
-                            </Button>
-                        </li>
-                    ))}
-                </Section>
-
-                <Section
-                    title="API tokens"
-                    count={account.tokens.length}
-                    empty={
-                        account.tokens.length === 0 &&
-                        'This account has never created a token.'
-                    }
-                >
-                    {account.tokens.map((token) => (
-                        <li
-                            key={token.id}
-                            className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-[20px] bg-card px-4 py-3"
-                        >
-                            <div className="min-w-0 flex-1">
-                                <p
-                                    className={cn(
-                                        'flex flex-wrap items-center gap-2 font-bold',
-                                        token.revoked &&
-                                            'text-muted-foreground',
-                                    )}
-                                >
-                                    <span
-                                        className={cn(
-                                            'break-all',
-                                            token.revoked && 'line-through',
-                                        )}
-                                    >
-                                        {token.name}
-                                    </span>
-                                    {token.revoked && (
-                                        <Tag tone="muted">Revoked</Tag>
-                                    )}
-                                </p>
-                                <p className="text-[13px] text-muted-foreground">
-                                    created {formatDateTime(token.createdAt)} ·{' '}
-                                    {token.revoked
-                                        ? 'revoked'
-                                        : token.lastUsedAt
-                                          ? `last used ${relativeTime(token.lastUsedAt, now)}`
-                                          : 'never used'}
-                                </p>
-                            </div>
-                            {!token.revoked && (
+                                <div className="min-w-0 flex-1">
+                                    <p className="font-bold">
+                                        {session.device}
+                                    </p>
+                                    <p className="text-[13px] text-muted-foreground">
+                                        {session.browser} · {session.location} ·{' '}
+                                        {relativeTime(session.lastSeenAt, now)}
+                                    </p>
+                                </div>
                                 <Button
                                     variant="ghost"
                                     size="sm"
                                     onClick={() => {
                                         router.delete(
-                                            `/api-tokens/${token.id}`,
+                                            `/admin/users/${account.id}/sessions/${session.id}`,
                                             {
                                                 preserveScroll: true,
                                                 onSuccess: () =>
                                                     toast(
-                                                        `Revoked ${token.name}`,
+                                                        `Signed ${account.name} out of ${session.device}`,
                                                     ),
                                             },
                                         );
                                     }}
                                 >
-                                    Revoke
+                                    End session
                                 </Button>
-                            )}
-                        </li>
-                    ))}
-                </Section>
+                            </li>
+                        ))}
+                    </ListPanel>
+
+                    <ListPanel
+                        title="API tokens"
+                        count={account.tokens.length}
+                        empty="This account has never created a token."
+                    >
+                        {account.tokens.map((token) => (
+                            <li
+                                key={token.id}
+                                className="flex items-center gap-3 px-5 py-3"
+                            >
+                                <div className="min-w-0 flex-1">
+                                    <p
+                                        className={cn(
+                                            'flex flex-wrap items-center gap-2 font-bold',
+                                            token.revoked &&
+                                                'text-muted-foreground',
+                                        )}
+                                    >
+                                        <span
+                                            className={cn(
+                                                'break-all',
+                                                token.revoked && 'line-through',
+                                            )}
+                                        >
+                                            {token.name}
+                                        </span>
+                                        {token.revoked && (
+                                            <Tag tone="muted">Revoked</Tag>
+                                        )}
+                                    </p>
+                                    <p className="text-[13px] text-muted-foreground">
+                                        created{' '}
+                                        {formatDateTime(token.createdAt)} ·{' '}
+                                        {token.revoked
+                                            ? 'revoked'
+                                            : token.lastUsedAt
+                                              ? `last used ${relativeTime(token.lastUsedAt, now)}`
+                                              : 'never used'}
+                                    </p>
+                                </div>
+                                {!token.revoked && (
+                                    <Button
+                                        variant="ghost"
+                                        size="sm"
+                                        onClick={() => {
+                                            router.delete(
+                                                `/api-tokens/${token.id}`,
+                                                {
+                                                    preserveScroll: true,
+                                                    onSuccess: () =>
+                                                        toast(
+                                                            `Revoked ${token.name}`,
+                                                        ),
+                                                },
+                                            );
+                                        }}
+                                    >
+                                        Revoke
+                                    </Button>
+                                )}
+                            </li>
+                        ))}
+                    </ListPanel>
+                </div>
             </div>
             {dialog}
         </>
     );
 }
 
-/** A titled list of soft rows, or one quiet line when there is nothing to list. */
-function Section({
+/** A panel that lists something, or says in one quiet line that there is nothing. */
+function ListPanel({
     title,
     count,
     action,
@@ -452,28 +435,19 @@ function Section({
     title: string;
     count: number;
     action?: React.ReactNode;
-    empty: string | false;
+    empty: string;
     children: React.ReactNode;
 }) {
     return (
-        <section>
-            <div className="mb-3 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                <h3 className="text-[17px] font-bold">
-                    {title}{' '}
-                    <span className="text-muted-foreground tabular-nums">
-                        {count}
-                    </span>
-                </h3>
-                {action && <div className="ml-auto">{action}</div>}
-            </div>
-            {empty ? (
-                <p className="rounded-[20px] bg-card px-4 py-3.5 text-muted-foreground">
+        <AdminPanel title={title} count={count} action={action}>
+            {count === 0 ? (
+                <p className="px-5 py-3.5 text-[14px] text-muted-foreground">
                     {empty}
                 </p>
             ) : (
-                <ul className="flex flex-col gap-2">{children}</ul>
+                <ul className="divide-y divide-border">{children}</ul>
             )}
-        </section>
+        </AdminPanel>
     );
 }
 

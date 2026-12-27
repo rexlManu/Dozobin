@@ -5,11 +5,9 @@ import { AppProviders } from '@/components/app-providers';
 import { AppShell } from '@/components/app-shell';
 import { CodeBlock } from '@/components/code-block';
 import { CopyButton } from '@/components/copy-button';
-import { Dozo } from '@/components/dozo';
 import { ExpiryLabel } from '@/components/expiry';
 import { MarkdownView } from '@/components/markdown-view';
 import { PasswordGate } from '@/components/password-gate';
-import { ShareMetaRow } from '@/components/share-meta-row';
 import { Button } from '@/components/ui/button';
 import { Toggle } from '@/components/ui/toggle';
 import {
@@ -54,7 +52,7 @@ function PasteViewRoute({
 
     if (isShareExpired(share, now)) {
         return (
-            <AppShell variant="public">
+            <AppShell variant="public" scene>
                 <Unavailable reason="expired" expiredAt={share.expiresAt} />
             </AppShell>
         );
@@ -62,7 +60,7 @@ function PasteViewRoute({
 
     if (share.password && !unlocked) {
         return (
-            <AppShell variant="public">
+            <AppShell variant="public" scene>
                 <PasswordGate
                     kind="paste"
                     expiresAt={share.expiresAt}
@@ -84,11 +82,7 @@ function PasteViewRoute({
         );
     }
 
-    return (
-        <AppShell variant="public">
-            <PasteBody share={share} />
-        </AppShell>
-    );
+    return <PasteBody share={share} />;
 }
 
 export default function PastePage({
@@ -110,7 +104,6 @@ function PasteBody({ share }: { share: PasteShare }) {
     const [wrap, setWrap] = useState(false);
     const [numbers, setNumbers] = useState(true);
 
-    const url = shareUrl(share);
     const languageLabel =
         LANGUAGES.find((l) => l.id === share.language)?.label ?? share.language;
     const extension =
@@ -135,13 +128,52 @@ function PasteBody({ share }: { share: PasteShare }) {
         raw || share.pasteType !== 'code' ? 'text' : (share.language ?? 'text');
 
     return (
-        <div className="rail pt-4 pb-20">
-            <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start">
-                <div className="min-w-0 overflow-hidden rounded-[28px] border-[1.5px] border-border bg-card">
-                    <div className="flex flex-wrap items-center gap-x-3 gap-y-2 bg-sunken px-4 py-2.5">
-                        <span className="font-bold">{typeLabel}</span>
+        <AppShell
+            variant="public"
+            head={
+                <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
+                    <div className="grid gap-1.5">
+                        <h1 className="page-title">{typeLabel}</h1>
+                        <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[14px] text-muted-foreground">
+                            <span>
+                                Created {formatDateTime(share.createdAt)}
+                            </span>
+                            <ExpiryLabel expiresAt={share.expiresAt} />
+                            <span>Opened {share.views}×</span>
+                            {share.password && (
+                                <span className="inline-flex items-center gap-1.5">
+                                    <LockKey className="size-3.5" /> Password
+                                </span>
+                            )}
+                        </p>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2 max-sm:w-full sm:flex">
+                        <CopyButton
+                            value={share.body}
+                            variant="default"
+                            label="Copy text"
+                            className="max-sm:col-span-2"
+                        />
+                        <Button
+                            variant="outline"
+                            onClick={() => downloadText(share.body, filename)}
+                        >
+                            <DownloadSimple /> Download
+                        </Button>
+                        <CopyButton value={shareUrl(share)} />
+                    </div>
+                </div>
+            }
+        >
+            <div className="rail">
+                <section className="overflow-hidden rounded-xl border border-border bg-card">
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-border py-2 pr-2 pl-4 sm:pl-6">
+                        <span className="text-[13px] text-muted-foreground">
+                            {lines} {lines === 1 ? 'line' : 'lines'} ·{' '}
+                            {formatBytes(bytes)}
+                        </span>
 
-                        <div className="ml-auto flex flex-wrap items-center gap-1">
+                        <div className="ml-auto flex items-center gap-1">
                             {share.pasteType !== 'text' && (
                                 <Toggle
                                     size="sm"
@@ -183,82 +215,23 @@ function PasteBody({ share }: { share: PasteShare }) {
                                     </Tooltip>
                                 </>
                             )}
-                            <CopyButton
-                                value={share.body}
-                                variant="ghost"
-                                size="sm"
-                                label="Copy"
-                                copiedLabel="Copied"
-                            />
                         </div>
                     </div>
 
-                    <div>
-                        {showMarkdown ? (
-                            <div className="px-4 py-5 sm:px-6 sm:py-6">
-                                <MarkdownView body={share.body} />
-                            </div>
-                        ) : (
-                            <CodeBlock
-                                code={share.body}
-                                language={highlightAs}
-                                lineNumbers={numbers}
-                                wrap={wrap}
-                            />
-                        )}
-                    </div>
-                </div>
-
-                <aside className="grid gap-4 rounded-[28px] border-[1.5px] border-border bg-card p-6 lg:sticky lg:top-20">
-                    <p className="flex items-center gap-2.5 text-muted-foreground">
-                        <Dozo size={56} mood="happy" />
-                        Someone sent you some text.
-                    </p>
-                    <div className="flex flex-col gap-2">
-                        <CopyButton
-                            value={url}
-                            size="lg"
-                            variant="default"
-                            className="w-full"
+                    {showMarkdown ? (
+                        <div className="px-4 py-5 sm:p-6">
+                            <MarkdownView body={share.body} />
+                        </div>
+                    ) : (
+                        <CodeBlock
+                            code={share.body}
+                            language={highlightAs}
+                            lineNumbers={numbers}
+                            wrap={wrap}
                         />
-                        <Button
-                            variant="outline"
-                            size="lg"
-                            onClick={() => downloadText(share.body, filename)}
-                        >
-                            <DownloadSimple /> Download
-                        </Button>
-                    </div>
-
-                    <dl className="border-y-[1.5px] border-dashed border-border py-3">
-                        <ShareMetaRow label="Content">{typeLabel}</ShareMetaRow>
-                        <ShareMetaRow label="Length">
-                            <span>
-                                {lines} lines · {formatBytes(bytes)}
-                            </span>
-                        </ShareMetaRow>
-                        <ShareMetaRow label="Created">
-                            {formatDateTime(share.createdAt)}
-                        </ShareMetaRow>
-                        <ShareMetaRow label="Link stays">
-                            <ExpiryLabel
-                                expiresAt={share.expiresAt}
-                                prefix=""
-                            />
-                        </ShareMetaRow>
-                        <ShareMetaRow label="Opened">
-                            <span>{share.views}×</span>
-                        </ShareMetaRow>
-                        {share.password && (
-                            <ShareMetaRow label="Access">
-                                <span className="inline-flex items-center gap-1.5">
-                                    <LockKey className="size-4" /> Password
-                                </span>
-                            </ShareMetaRow>
-                        )}
-                    </dl>
-                </aside>
+                    )}
+                </section>
             </div>
-        </div>
+        </AppShell>
     );
 }

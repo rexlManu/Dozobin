@@ -1,6 +1,5 @@
 import { Check } from '@phosphor-icons/react';
 import type { ReactNode } from 'react';
-import { SkyCard } from '@/components/auth-panel';
 import { Wordmark } from '@/components/brand';
 import { NightCity, NightSky } from '@/components/night-sky';
 import type { InstallStepKey } from '@/lib/types';
@@ -12,8 +11,8 @@ const STEPS: { key: InstallStepKey; label: string }[] = [
     { key: 'settings', label: 'Settings' },
 ];
 
-/** The three installer steps as soft chips: done in mint, current in lavender. */
-function StepChips({ current }: { current: InstallStepKey }) {
+/** The three installer steps: done in mint, current in lavender. */
+function Steps({ current }: { current: InstallStepKey }) {
     const currentIndex = STEPS.findIndex((step) => step.key === current);
 
     return (
@@ -27,9 +26,9 @@ function StepChips({ current }: { current: InstallStepKey }) {
                         key={step.key}
                         aria-current={active ? 'step' : undefined}
                         className={cn(
-                            'inline-flex items-center gap-1.5 rounded-[13px] border-[1.5px] px-3 py-1.5 text-[14px] font-bold',
+                            'inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-[13px] font-bold',
                             active
-                                ? 'border-lavender bg-lavender text-night'
+                                ? 'border-lavender/60 bg-lavender-soft text-foreground'
                                 : done
                                   ? 'border-transparent bg-mint-soft text-mint'
                                   : 'border-border text-muted-foreground',
@@ -66,36 +65,25 @@ export function InstallShell({
     intro: string;
     children: ReactNode;
 }) {
-    const stepNumber = STEPS.findIndex((item) => item.key === step) + 1;
-
     return (
         <div className="relative isolate flex min-h-[100dvh] flex-col">
             <NightSky />
-            <div className="mx-auto w-full max-w-[46rem] flex-1 px-4 py-10 sm:py-14">
-                <StepChips current={step} />
+            <main className="mx-auto w-full max-w-[44rem] flex-1 px-4 py-8 sm:py-12">
+                <div className="mb-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
+                    <Wordmark />
+                    <Steps current={step} />
+                </div>
 
-                <SkyCard
-                    className="mt-4"
-                    mood="calm"
-                    greeting={`Step ${stepNumber} of ${STEPS.length}`}
-                    band={
-                        <div className="grid gap-1">
-                            <Wordmark />
-                            <span className="text-[14px] font-bold text-lamp">
-                                Installation
-                            </span>
-                        </div>
-                    }
-                >
-                    <h1 className="text-[28px] leading-tight font-bold text-balance">
+                <section className="rounded-xl border border-border bg-card p-5 sm:p-7">
+                    <h1 className="text-[24px] leading-tight font-bold text-balance">
                         {title}
                     </h1>
-                    <p className="mt-2 max-w-[60ch] text-muted-foreground">
+                    <p className="mt-1.5 max-w-[60ch] text-muted-foreground">
                         {intro}
                     </p>
                     <div className="mt-6 flex flex-col gap-6">{children}</div>
-                </SkyCard>
-            </div>
+                </section>
+            </main>
             <NightCity />
         </div>
     );

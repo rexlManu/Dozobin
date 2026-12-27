@@ -1,17 +1,16 @@
 import { router } from '@inertiajs/react';
 import { useMemo } from 'react';
 import { toast } from 'sonner';
-import { AdminCard, AdminLayout } from '@/components/admin-layout';
+import { AdminLayout, AdminPanel } from '@/components/admin-layout';
 import {
-    AdminSettingsField,
     AdminSettingsLayout,
+    AdminSettingsNumber,
     AdminSettingsSwitch,
     useAdminSettings,
 } from '@/components/admin-settings-layout';
 import { AppProviders } from '@/components/app-providers';
 import { useConfirm } from '@/components/confirm-dialog';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { useNow } from '@/hooks/use-now';
 import type { Share } from '@/lib/types';
 
@@ -84,35 +83,20 @@ function HousekeepingContent({ shares }: { shares: Share[] }) {
 
     return (
         <>
-            <AdminCard className="grid gap-7 sm:grid-cols-2">
-                <AdminSettingsField
+            <AdminPanel>
+                <AdminSettingsNumber
+                    id="payload-grace"
                     label="Expired payload grace period"
-                    hint="0 means the next hourly cleanup run."
+                    unit="hours"
+                    hint="0 means the next hourly cleanup run. Share records stay after cleanup."
                     error={shown('payloadCleanupGraceHours')}
-                >
-                    <div className="flex items-center gap-2">
-                        <Input
-                            type="number"
-                            min={0}
-                            max={8760}
-                            value={draft.payloadCleanupGraceHours}
-                            aria-invalid={Boolean(
-                                shown('payloadCleanupGraceHours'),
-                            )}
-                            onChange={(event) =>
-                                setDraft({
-                                    payloadCleanupGraceHours: Number(
-                                        event.target.value,
-                                    ),
-                                })
-                            }
-                            className="w-[9rem]"
-                        />
-                        <span className="text-[14px] text-muted-foreground">
-                            hours
-                        </span>
-                    </div>
-                </AdminSettingsField>
+                    value={draft.payloadCleanupGraceHours}
+                    min={0}
+                    max={8760}
+                    onChange={(value) =>
+                        setDraft({ payloadCleanupGraceHours: value })
+                    }
+                />
 
                 <AdminSettingsSwitch
                     id="malware-scanning"
@@ -124,19 +108,18 @@ function HousekeepingContent({ shares }: { shares: Share[] }) {
                         setDraft({ malwareScanningEnabled: checked })
                     }
                 />
-            </AdminCard>
+            </AdminPanel>
 
-            <section className="grid gap-2">
-                <h3 className="mb-1 text-[17px] font-bold">Clean up now</h3>
-                <div className="flex flex-wrap items-center gap-3 rounded-[20px] bg-card px-4 py-3">
-                    <div className="mr-auto min-w-0">
+            <AdminPanel title="Clean up now">
+                <div className="flex items-center gap-3 px-5 py-3.5">
+                    <div className="min-w-0 flex-1">
                         <p className="font-bold">Delete every Guest share</p>
                         <p className="text-[13px] text-muted-foreground">
                             {guestShares.length} on this installation now.
                         </p>
                     </div>
                     <Button
-                        variant="danger"
+                        variant="destructive"
                         size="sm"
                         disabled={guestShares.length === 0}
                         onClick={() =>
@@ -151,8 +134,8 @@ function HousekeepingContent({ shares }: { shares: Share[] }) {
                     </Button>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-3 rounded-[20px] bg-card px-4 py-3">
-                    <div className="mr-auto min-w-0">
+                <div className="flex items-center gap-3 px-5 py-3.5">
+                    <div className="min-w-0 flex-1">
                         <p className="font-bold">Clean expired payloads</p>
                         <p className="text-[13px] text-muted-foreground">
                             {expiredWithPayload.length} are past expiry and the
@@ -160,7 +143,7 @@ function HousekeepingContent({ shares }: { shares: Share[] }) {
                         </p>
                     </div>
                     <Button
-                        variant="danger"
+                        variant="destructive"
                         size="sm"
                         disabled={expiredWithPayload.length === 0}
                         onClick={() => void cleanExpiredPayloads()}
@@ -168,7 +151,7 @@ function HousekeepingContent({ shares }: { shares: Share[] }) {
                         Queue cleanup
                     </Button>
                 </div>
-            </section>
+            </AdminPanel>
             {dialog}
         </>
     );

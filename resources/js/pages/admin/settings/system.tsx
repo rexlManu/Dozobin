@@ -1,12 +1,7 @@
 import { useForm, usePage } from '@inertiajs/react';
 import { ArrowUpRight, CheckCircle, Warning } from '@phosphor-icons/react';
 import { updateTrackingCode } from '@/actions/App/Http/Controllers/Admin/InstallationSettingController';
-import {
-    AdminCard,
-    AdminLayout,
-    AdminPageHead,
-    Tag,
-} from '@/components/admin-layout';
+import { AdminLayout, AdminPanel, Tag } from '@/components/admin-layout';
 import { AdminSettingsFrame } from '@/components/admin-settings-layout';
 import { AppProviders } from '@/components/app-providers';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -67,19 +62,16 @@ function SystemRow({
     mono?: boolean;
 }) {
     return (
-        <div className="grid gap-1 py-3 first:pt-0 last:pb-0 sm:grid-cols-[11rem_minmax(0,1fr)] sm:gap-5">
-            <dt className="label-meta sm:pt-0.5">{term}</dt>
+        <div className="grid gap-x-6 gap-y-1 px-5 py-3.5 sm:grid-cols-[14rem_minmax(0,1fr)]">
+            <dt className="font-bold">{term}</dt>
             <dd className="min-w-0">
                 <div
-                    className={cn(
-                        'font-bold break-all',
-                        mono && 'font-mono text-[14px] font-normal',
-                    )}
+                    className={cn('break-all', mono && 'font-mono text-[14px]')}
                 >
                     {value}
                 </div>
                 {detail && (
-                    <p className="mt-1 max-w-[65ch] text-[14px] text-muted-foreground">
+                    <p className="mt-1 text-[13px] text-muted-foreground">
                         {detail}
                     </p>
                 )}
@@ -92,61 +84,57 @@ function VersionStatus({ update }: { update: UpdateStatus }) {
     const releaseState = update.updateAvailable ? (
         <Tag tone="lavender">{update.latestVersion} available</Tag>
     ) : update.latestVersion === null ? (
-        <Tag tone="muted">No release information</Tag>
+        'No release information'
     ) : (
         <Tag tone="mint">Up to date</Tag>
     );
 
     return (
-        <>
-            <AdminPageHead
-                title="Release"
-                description="Your deployment platform installs updates, never Dōzobin itself."
-                action={
-                    update.updateAvailable &&
-                    update.releaseUrl !== null && (
-                        <Button asChild>
-                            <a
-                                href={update.releaseUrl}
-                                target="_blank"
-                                rel="noreferrer"
-                            >
-                                View {update.latestVersion} on GitHub
-                                <ArrowUpRight aria-hidden />
-                            </a>
-                        </Button>
-                    )
-                }
-            />
-
-            <AdminCard>
-                <dl className="grid">
-                    <SystemRow
-                        term="Installed version"
-                        value={update.currentVersion}
-                        mono
-                    />
-                    <SystemRow
-                        term="Source commit"
-                        value={update.currentCommit ?? 'Development build'}
-                        mono={update.currentCommit !== null}
-                    />
-                    <SystemRow
-                        term="Image built"
-                        value={dateTime(update.builtAt)}
-                    />
-                    <SystemRow
-                        term="Release status"
-                        value={releaseState}
-                        detail={
-                            update.checksEnabled
-                                ? `Last checked ${dateTime(update.checkedAt)}. GitHub is asked at most once a day.`
-                                : 'Update checks are off for this deployment or development build.'
-                        }
-                    />
-                </dl>
-            </AdminCard>
-        </>
+        <AdminPanel
+            title="Release"
+            action={
+                update.updateAvailable &&
+                update.releaseUrl !== null && (
+                    <Button asChild variant="outline" size="sm">
+                        <a
+                            href={update.releaseUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                        >
+                            View {update.latestVersion} on GitHub
+                            <ArrowUpRight aria-hidden />
+                        </a>
+                    </Button>
+                )
+            }
+        >
+            <dl className="divide-y divide-border">
+                <SystemRow
+                    term="Installed version"
+                    value={update.currentVersion}
+                    detail="Your deployment platform installs updates, never Dōzobin itself."
+                    mono
+                />
+                <SystemRow
+                    term="Source commit"
+                    value={update.currentCommit ?? 'Development build'}
+                    mono={update.currentCommit !== null}
+                />
+                <SystemRow
+                    term="Image built"
+                    value={dateTime(update.builtAt)}
+                />
+                <SystemRow
+                    term="Release status"
+                    value={releaseState}
+                    detail={
+                        update.checksEnabled
+                            ? `Last checked ${dateTime(update.checkedAt)}. GitHub is asked at most once a day.`
+                            : 'Update checks are off for this deployment or development build.'
+                    }
+                />
+            </dl>
+        </AdminPanel>
     );
 }
 
@@ -156,15 +144,10 @@ function TrackingCodeSetting({ encoded }: { encoded: string }) {
     });
 
     return (
-        <section className="grid gap-4">
-            <AdminPageHead
-                title="Tracking code"
-                description="One external analytics script on every page. Leave empty to turn tracking off."
-            />
-
-            <AdminCard className="flex flex-col gap-5">
-                <Alert>
-                    <Warning aria-hidden />
+        <AdminPanel title="Tracking code">
+            <div className="grid gap-5 p-5">
+                <Alert className="border-transparent bg-warn-soft">
+                    <Warning aria-hidden className="text-lamp" />
                     <AlertTitle>Runs for every visitor</AlertTitle>
                     <AlertDescription>
                         Only add code from a provider you trust. It applies on
@@ -200,14 +183,15 @@ function TrackingCodeSetting({ encoded }: { encoded: string }) {
                             }
                         />
                         <FieldDescription>
-                            One HTTPS script tag. Inline JavaScript, event
-                            handlers and other HTML are rejected.
+                            One external HTTPS script for every page. Inline
+                            JavaScript, event handlers and other HTML are
+                            rejected. Leave empty to turn tracking off.
                         </FieldDescription>
                         <FieldError>{form.errors.trackingCode}</FieldError>
                     </Field>
 
                     <div className="flex flex-wrap items-center gap-3">
-                        <p className="text-[14px] text-muted-foreground">
+                        <p className="text-[14px]">
                             {form.recentlySuccessful ? (
                                 <span className="flex items-center gap-1.5 font-bold text-mint">
                                     <CheckCircle
@@ -216,12 +200,12 @@ function TrackingCodeSetting({ encoded }: { encoded: string }) {
                                     />
                                     Saved
                                 </span>
-                            ) : form.isDirty ? (
-                                <span className="font-bold text-lamp">
-                                    Unsaved changes
-                                </span>
                             ) : (
-                                'No changes'
+                                form.isDirty && (
+                                    <span className="font-bold text-lamp">
+                                        Unsaved changes
+                                    </span>
+                                )
                             )}
                         </p>
                         <div className="ml-auto flex items-center gap-2">
@@ -244,8 +228,8 @@ function TrackingCodeSetting({ encoded }: { encoded: string }) {
                         </div>
                     </div>
                 </form>
-            </AdminCard>
-        </section>
+            </div>
+        </AdminPanel>
     );
 }
 
@@ -256,7 +240,7 @@ export default function SystemPage() {
         <AppProviders>
             <AdminLayout>
                 <AdminSettingsFrame current="system">
-                    <div className="flex flex-col gap-8">
+                    <>
                         {update === null ? (
                             <p className="text-muted-foreground">
                                 Release status is available to administrators
@@ -266,7 +250,7 @@ export default function SystemPage() {
                             <VersionStatus update={update} />
                         )}
                         <TrackingCodeSetting encoded={trackingCodeBase64} />
-                    </div>
+                    </>
                 </AdminSettingsFrame>
             </AdminLayout>
         </AppProviders>

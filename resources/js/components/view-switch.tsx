@@ -33,7 +33,7 @@ export function ViewSwitch({
     ];
 
     return (
-        <div className="inline-flex gap-0.5 rounded-[14px] bg-sunken p-1">
+        <div className="inline-flex gap-0.5 rounded-md bg-sunken p-1">
             {options.map((option) => (
                 <Tooltip key={option.id}>
                     <TooltipTrigger asChild>
@@ -43,9 +43,9 @@ export function ViewSwitch({
                             aria-label={option.label}
                             onClick={() => onView(option.id)}
                             className={cn(
-                                'rounded-[10px] px-2.5 py-1.5 transition-colors',
+                                'rounded-sm px-2.5 py-1.5 transition-colors',
                                 view === option.id
-                                    ? 'bg-lavender text-night'
+                                    ? 'bg-lavender-soft text-lavender'
                                     : 'text-muted-foreground hover:text-foreground',
                             )}
                         >
