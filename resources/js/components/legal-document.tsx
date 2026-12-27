@@ -7,7 +7,7 @@ export interface LegalSection {
 }
 
 /**
- * A legal page: the title in the sky, then one card of numbered sections.
+ * A legal page: the title, then one readable column of numbered sections.
  * The text stays generic on purpose, so any operator can run it as is.
  */
 export function LegalDocument({
@@ -22,20 +22,18 @@ export function LegalDocument({
     return (
         <AppShell
             head={
-                <div className="grid max-w-[46rem] gap-3">
-                    <h1 className="text-[32px] leading-tight font-bold sm:text-[44px]">
-                        {title}
-                    </h1>
+                <div className="grid max-w-[46rem] gap-2">
+                    <h1 className="page-title">{title}</h1>
                     <p className="text-muted-foreground">{intro}</p>
                 </div>
             }
         >
-            <div className="rail pb-16">
-                <article className="grid max-w-[46rem] gap-7 rounded-xl border border-border bg-card p-[22px] sm:p-[34px]">
+            <div className="rail">
+                <article className="grid max-w-[46rem] gap-8 border-t border-border pt-8">
                     {sections.map((section, index) => (
                         <section key={section.title} className="grid gap-2.5">
-                            <h2 className="flex gap-2.5 text-[19px] leading-snug font-bold">
-                                <span className="text-lavender tabular-nums">
+                            <h2 className="flex gap-2 text-[18px] leading-snug font-bold">
+                                <span className="text-muted-foreground tabular-nums">
                                     {index + 1}.
                                 </span>
                                 {section.title}

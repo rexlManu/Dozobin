@@ -1,12 +1,12 @@
-import { AdminCard, AdminLayout, Tag } from '@/components/admin-layout';
+import { AdminLayout, AdminPanel } from '@/components/admin-layout';
 import {
     AdminSettingsField,
     AdminSettingsLayout,
+    AdminSettingsNumber,
     useAdminSettings,
 } from '@/components/admin-settings-layout';
 import { AppProviders } from '@/components/app-providers';
 import { Countdown } from '@/components/expiry';
-import { Input } from '@/components/ui/input';
 import { useNow } from '@/hooks/use-now';
 import { isTransferExpired, transferExpiresAt } from '@/lib/transfer-state';
 import type { TransferSession } from '@/lib/types';
@@ -18,46 +18,28 @@ function TransferContent({ transfer }: { transfer: TransferSession | null }) {
     const live = transfer && !isTransferExpired(transfer, windowMs, now);
 
     return (
-        <>
-            <AdminCard className="grid gap-6">
-                <AdminSettingsField
-                    label="Inactivity window"
-                    hint="A session and all its items go this long after the last activity in it."
-                    error={shown('transferWindowHours')}
-                >
-                    <div className="flex items-center gap-2">
-                        <Input
-                            type="number"
-                            min={1}
-                            max={168}
-                            value={draft.transferWindowHours}
-                            aria-invalid={Boolean(shown('transferWindowHours'))}
-                            onChange={(event) =>
-                                setDraft({
-                                    transferWindowHours: Number(
-                                        event.target.value,
-                                    ),
-                                })
-                            }
-                            className="w-[9rem]"
-                        />
-                        <span className="text-[14px] text-muted-foreground">
-                            hours
-                        </span>
-                    </div>
-                </AdminSettingsField>
-
-                <p className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg bg-sunken px-4 py-3 text-[14px]">
+        <AdminPanel>
+            <AdminSettingsNumber
+                id="transfer-window"
+                label="Inactivity window"
+                unit="hours"
+                hint="A session and all its items go this long after the last activity in it."
+                error={shown('transferWindowHours')}
+                value={draft.transferWindowHours}
+                min={1}
+                max={168}
+                onChange={(value) => setDraft({ transferWindowHours: value })}
+            />
+            <AdminSettingsField label="Session on this device">
+                <p className="flex min-h-10 flex-wrap items-center gap-x-2 text-[14px]">
                     {live ? (
                         <>
-                            <Tag tone="mint">Running</Tag>
                             <span className="font-mono">{transfer.code}</span>
                             <span className="text-muted-foreground">
                                 clears in
                             </span>
                             <Countdown
                                 target={transferExpiresAt(transfer, windowMs)}
-                                className="text-lamp"
                             />
                         </>
                     ) : (
@@ -66,8 +48,8 @@ function TransferContent({ transfer }: { transfer: TransferSession | null }) {
                         </span>
                     )}
                 </p>
-            </AdminCard>
-        </>
+            </AdminSettingsField>
+        </AdminPanel>
     );
 }
 

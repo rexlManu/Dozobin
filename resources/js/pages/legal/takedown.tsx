@@ -65,7 +65,7 @@ function TakedownForm({ shareUrl }: { shareUrl: string }) {
             </Field>
 
             <Field data-invalid={Boolean(form.errors.reason)}>
-                <span className="label-meta">Reason</span>
+                <span className="text-[14px] leading-snug">Reason</span>
                 <ChipGroup
                     label="Reason"
                     value={form.data.reason}
@@ -134,7 +134,7 @@ function TakedownForm({ shareUrl }: { shareUrl: string }) {
             </div>
 
             <Field data-invalid={Boolean(form.errors.good_faith)}>
-                <label className="flex items-start gap-3 rounded-lg bg-sunken px-4 py-3.5">
+                <label className="flex items-start gap-3">
                     <Checkbox
                         className="mt-0.5"
                         checked={form.data.good_faith}
@@ -153,7 +153,6 @@ function TakedownForm({ shareUrl }: { shareUrl: string }) {
 
             <Button
                 type="submit"
-                size="lg"
                 className="justify-self-start"
                 disabled={form.processing}
             >
@@ -169,10 +168,8 @@ function TakedownContent() {
     return (
         <AppShell
             head={
-                <div className="grid max-w-[46rem] gap-3">
-                    <h1 className="text-[32px] leading-tight font-bold sm:text-[44px]">
-                        Report content
-                    </h1>
+                <div className="grid max-w-[46rem] gap-2">
+                    <h1 className="page-title">Report content</h1>
                     <p className="text-muted-foreground">
                         Send a takedown request for content on this site that
                         breaks the law or someone's rights. The operator reviews
@@ -181,10 +178,10 @@ function TakedownContent() {
                 </div>
             }
         >
-            <div className="rail pb-16">
-                <section className="max-w-[46rem] rounded-xl border border-border bg-card p-[22px] sm:p-[30px]">
+            <div className="rail">
+                <section className="max-w-[52rem] rounded-xl border border-border bg-card p-5 sm:p-6">
                     {flash.status ? (
-                        <div className="rounded-lg bg-mint-soft px-4 py-4">
+                        <div>
                             <p className="flex items-center gap-2 font-bold text-mint">
                                 <CheckCircle weight="fill" className="size-5" />
                                 Report sent

@@ -1,37 +1,34 @@
 import { router, usePage } from '@inertiajs/react';
 import { AppProviders } from '@/components/app-providers';
-import { SettingsLayout, SettingsPageHead } from '@/components/settings-layout';
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
-import type { Appearance } from '@/lib/types';
+import { ChipGroup } from '@/components/chips';
+import { SettingsCard, SettingsLayout } from '@/components/settings-layout';
 import type { SharedPageProps } from '@/types';
 
 function AppearanceContent() {
     const appearance = usePage<SharedPageProps>().props.appearance;
 
     return (
-        <>
-            <SettingsPageHead
-                title="Appearance"
-                description="System follows whatever the device is set to and changes with it."
-            />
-            <ToggleGroup
-                type="single"
-                variant="outline"
+        <SettingsCard
+            title="Appearance"
+            description="System follows whatever the device is set to and changes with it."
+        >
+            <ChipGroup
+                label="Appearance"
                 value={appearance}
-                onValueChange={(value) =>
-                    value &&
+                options={[
+                    { value: 'light', label: 'Light' },
+                    { value: 'dark', label: 'Dark' },
+                    { value: 'system', label: 'System' },
+                ]}
+                onChange={(value) =>
                     router.patch(
                         '/profile',
-                        { appearance: value as Appearance },
+                        { appearance: value },
                         { preserveScroll: true },
                     )
                 }
-            >
-                <ToggleGroupItem value="light">Light</ToggleGroupItem>
-                <ToggleGroupItem value="dark">Dark</ToggleGroupItem>
-                <ToggleGroupItem value="system">System</ToggleGroupItem>
-            </ToggleGroup>
-        </>
+            />
+        </SettingsCard>
     );
 }
 

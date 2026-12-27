@@ -15,7 +15,7 @@ export function StateNote({
     children: React.ReactNode;
 }) {
     return (
-        <div className="mx-auto w-full max-w-[30rem] px-4 pt-14 pb-20 sm:pt-20">
+        <div className="mx-auto w-full max-w-[30rem] px-4 pt-6 sm:pt-12">
             <div className="grid justify-items-center gap-3 rounded-xl border border-border bg-card px-6 py-8 text-center sm:px-8">
                 <Dozo size={84} mood={mood} />
                 <h1 className="text-[22px] leading-tight font-bold">{title}</h1>

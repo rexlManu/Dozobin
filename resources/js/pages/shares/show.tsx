@@ -7,9 +7,7 @@ import {
 import { AppProviders } from '@/components/app-providers';
 import { AppShell } from '@/components/app-shell';
 import { CopyButton } from '@/components/copy-button';
-import { Dozo } from '@/components/dozo';
 import { ExpiryLabel } from '@/components/expiry';
-import { FileGlyph } from '@/components/file-glyph';
 import { FilePreview } from '@/components/file-preview';
 import { PasswordGate } from '@/components/password-gate';
 import { ShareMetaRow } from '@/components/share-meta-row';
@@ -17,7 +15,7 @@ import { Button } from '@/components/ui/button';
 import { Unavailable } from '@/components/unavailable';
 import { useNow } from '@/hooks/use-now';
 import { requestJson } from '@/lib/api';
-import { mimeLabel } from '@/lib/detect';
+import { mimeLabel, previewKind } from '@/lib/detect';
 import { downloadSource } from '@/lib/download';
 import { formatBytes, formatDateTime, shareUrl } from '@/lib/format';
 import { isShareExpired } from '@/lib/share-state';
@@ -34,7 +32,7 @@ function ShareViewRoute({
 
     if (share.state === 'blocked') {
         return (
-            <AppShell variant="public">
+            <AppShell variant="public" scene>
                 <Unavailable
                     reason="blocked"
                     detail={share.malwareScan?.detectionName ?? undefined}
@@ -45,7 +43,7 @@ function ShareViewRoute({
 
     if (isShareExpired(share, now)) {
         return (
-            <AppShell variant="public">
+            <AppShell variant="public" scene>
                 <Unavailable reason="expired" expiredAt={share.expiresAt} />
             </AppShell>
         );
@@ -53,7 +51,7 @@ function ShareViewRoute({
 
     if (share.password && !unlocked) {
         return (
-            <AppShell variant="public">
+            <AppShell variant="public" scene>
                 <PasswordGate
                     kind="file"
                     expiresAt={share.expiresAt}
@@ -77,17 +75,13 @@ function ShareViewRoute({
 
     if (share.state === 'unavailable') {
         return (
-            <AppShell variant="public">
+            <AppShell variant="public" scene>
                 <Unavailable reason="gone" detail={share.filename} />
             </AppShell>
         );
     }
 
-    return (
-        <AppShell variant="public">
-            <FileShareBody share={share} />
-        </AppShell>
-    );
+    return <FileShareBody share={share} />;
 }
 
 export default function SharePage({
@@ -114,72 +108,95 @@ const SAFETY: Partial<
 };
 
 function FileShareBody({ share }: { share: FileShare }) {
-    const url = shareUrl(share);
     const source = share.objectUrl ?? share.demoSrc;
+    const kind = source ? previewKind(share.mime, share.filename) : 'none';
+
+    const preview = <FilePreview share={share} src={source} kind={kind} />;
+    const actions = (
+        <div className="grid gap-2">
+            <Button
+                size="lg"
+                onClick={() => downloadSource(source, share.filename)}
+            >
+                <DownloadSimple weight="bold" /> Download
+            </Button>
+            <CopyButton value={shareUrl(share)} size="lg" />
+        </div>
+    );
+
+    return (
+        <AppShell
+            variant="public"
+            head={
+                <h1
+                    title={share.filename}
+                    className="page-title line-clamp-5 [overflow-wrap:anywhere]"
+                >
+                    {share.filename}
+                </h1>
+            }
+        >
+            <div className="rail">
+                {kind === 'none' || kind === 'audio' ? (
+                    // Nothing tall to look at, so one panel holds everything.
+                    <section className="max-w-[52rem] rounded-xl border border-border bg-card">
+                        <div className="border-b border-border p-5 sm:p-6">
+                            {preview}
+                        </div>
+                        <div className="grid gap-6 p-5 sm:grid-cols-[minmax(0,1fr)_15rem] sm:p-6">
+                            <ShareFacts share={share} />
+                            <div className="max-sm:order-first">{actions}</div>
+                        </div>
+                    </section>
+                ) : (
+                    <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-6">
+                        <div className="min-w-0 overflow-hidden rounded-xl border border-border bg-card">
+                            {preview}
+                        </div>
+                        <section className="grid gap-5 rounded-xl border border-border bg-card p-5 lg:sticky lg:top-20">
+                            {actions}
+                            <ShareFacts share={share} />
+                        </section>
+                    </div>
+                )}
+            </div>
+        </AppShell>
+    );
+}
+
+function ShareFacts({ share }: { share: FileShare }) {
     const safety = share.malwareScan?.status
         ? SAFETY[share.malwareScan.status]
         : undefined;
 
     return (
-        <div className="rail grid gap-6 pt-4 pb-20 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
-            <FilePreview share={share} />
-
-            <section className="grid gap-4 rounded-xl border border-border bg-card p-6 lg:sticky lg:top-20">
-                <p className="flex items-center gap-2.5 text-muted-foreground">
-                    <Dozo size={56} mood="happy" />
-                    Someone sent you a file.
-                </p>
-                <h1 className="flex items-start gap-2 text-[24px] leading-tight font-bold [overflow-wrap:anywhere]">
-                    {share.filename}
-                </h1>
-                <dl className="border-y border-dashed border-border py-3">
-                    <ShareMetaRow label="Size">
-                        {formatBytes(share.size)}
-                    </ShareMetaRow>
-                    <ShareMetaRow label="Type">
-                        <span className="inline-flex items-center gap-1.5">
-                            <FileGlyph
-                                mime={share.mime}
-                                filename={share.filename}
-                                className="size-4"
-                            />
-                            {mimeLabel(share.mime, share.filename)}
-                        </span>
-                    </ShareMetaRow>
-                    <ShareMetaRow label="Sent">
-                        {formatDateTime(share.createdAt)}
-                    </ShareMetaRow>
-                    <ShareMetaRow label="Link stays">
-                        <ExpiryLabel expiresAt={share.expiresAt} prefix="" />
-                    </ShareMetaRow>
-                    {safety && (
-                        <ShareMetaRow label="Safety">
-                            <span
-                                className={`inline-flex items-center gap-1.5 font-bold ${safety.tone}`}
-                            >
-                                <ShieldCheck className="size-4" />{' '}
-                                {safety.label}
-                            </span>
-                        </ShareMetaRow>
-                    )}
-                    {share.password && (
-                        <ShareMetaRow label="Password">
-                            <span className="inline-flex items-center gap-1.5">
-                                <LockKeyOpen className="size-4" /> Unlocked here
-                            </span>
-                        </ShareMetaRow>
-                    )}
-                </dl>
-                <Button
-                    size="lg"
-                    className="w-full"
-                    onClick={() => downloadSource(source, share.filename)}
-                >
-                    <DownloadSimple weight="bold" /> Download ·{' '}
-                    {formatBytes(share.size)}
-                </Button>
-                <CopyButton value={url} variant="ghost" className="w-full" />
-            </section>
-        </div>
+        <dl className="grid content-start gap-2.5">
+            <ShareMetaRow label="Size">{formatBytes(share.size)}</ShareMetaRow>
+            <ShareMetaRow label="Type">
+                {mimeLabel(share.mime, share.filename)}
+            </ShareMetaRow>
+            <ShareMetaRow label="Sent">
+                {formatDateTime(share.createdAt)}
+            </ShareMetaRow>
+            <ShareMetaRow label="Expires">
+                <ExpiryLabel expiresAt={share.expiresAt} prefix="" />
+            </ShareMetaRow>
+            {safety && (
+                <ShareMetaRow label="Safety">
+                    <span
+                        className={`inline-flex items-center gap-1.5 ${safety.tone}`}
+                    >
+                        <ShieldCheck className="size-4" /> {safety.label}
+                    </span>
+                </ShareMetaRow>
+            )}
+            {share.password && (
+                <ShareMetaRow label="Password">
+                    <span className="inline-flex items-center gap-1.5">
+                        <LockKeyOpen className="size-4" /> Unlocked here
+                    </span>
+                </ShareMetaRow>
+            )}
+        </dl>
     );
 }

@@ -11,13 +11,7 @@ import {
 import type { SortingState } from '@tanstack/react-table';
 import { useCallback, useMemo, useState } from 'react';
 import { toast } from 'sonner';
-import {
-    AdminLayout,
-    AdminPageHead,
-    Meter,
-    Tag,
-} from '@/components/admin-layout';
-import type { TagTone } from '@/components/admin-layout';
+import { AdminLayout, Meter, Tag } from '@/components/admin-layout';
 import { AppProviders } from '@/components/app-providers';
 import { useConfirm } from '@/components/confirm-dialog';
 import { CopyButton } from '@/components/copy-button';
@@ -75,22 +69,22 @@ const STATUS_FILTERS: [StatusFilter, string][] = [
     ['revoked', 'Revoked'],
 ];
 
-const STATUS_TONE: Record<InviteCodeStatus, TagTone> = {
-    active: 'mint',
-    expired: 'lamp',
-    exhausted: 'muted',
-    revoked: 'danger',
-};
-
-function StatusChip({ status }: { status: InviteCodeStatus }) {
-    return <Tag tone={STATUS_TONE[status]}>{STATUS_LABEL[status]}</Tag>;
+/** Active is the normal case and stays quiet; a link that no longer works gets a tag. */
+function StatusLabel({ status }: { status: InviteCodeStatus }) {
+    return status === 'active' ? (
+        <span className="text-[13px] text-muted-foreground">
+            {STATUS_LABEL.active}
+        </span>
+    ) : (
+        <Tag tone="muted">{STATUS_LABEL[status]}</Tag>
+    );
 }
 
 /** The same meter the Users table uses for a quota, since it answers the same question. */
 function UsesBar({ invite }: { invite: InviteCode }) {
     if (invite.maxUses === null) {
         return (
-            <span className="text-[14px] font-bold whitespace-nowrap">
+            <span className="text-[13px] font-bold whitespace-nowrap">
                 {invite.uses}
                 <span className="font-medium text-muted-foreground">
                     {' '}
@@ -102,7 +96,7 @@ function UsesBar({ invite }: { invite: InviteCode }) {
 
     return (
         <div className="flex min-w-[6.5rem] flex-col gap-1.5">
-            <span className="text-[14px] font-bold whitespace-nowrap">
+            <span className="text-[13px] font-bold whitespace-nowrap">
                 {invite.uses}
                 <span className="font-medium text-muted-foreground">
                     {' of '}
@@ -204,7 +198,6 @@ function CreateInviteDialog() {
                             min={1}
                             max={1_000_000}
                             inputMode="numeric"
-
                             value={form.data.max_uses}
                             placeholder="No limit"
                             aria-invalid={Boolean(form.errors.max_uses)}
@@ -353,7 +346,7 @@ function InvitesContent() {
             }),
             col.accessor('status', {
                 header: 'Status',
-                cell: ({ row }) => <StatusChip status={row.original.status} />,
+                cell: ({ row }) => <StatusLabel status={row.original.status} />,
             }),
             // Sorts on how much of the allowance is gone, not the raw count:
             // 4 of 5 is closer to done than 9 of a hundred.
@@ -431,15 +424,15 @@ function InvitesContent() {
 
     return (
         <>
-            <AdminPageHead
-                title="Invites"
-                description={
-                    active === 0
+            <h2 className="sr-only">Invites</h2>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+                <p className="text-[14px] text-muted-foreground">
+                    {active === 0
                         ? 'No invite accepts registrations right now.'
-                        : `${active} ${active === 1 ? 'invite accepts' : 'invites accept'} registrations.`
-                }
-                action={<CreateInviteDialog />}
-            />
+                        : `${active} ${active === 1 ? 'invite accepts' : 'invites accept'} registrations.`}
+                </p>
+                <CreateInviteDialog />
+            </div>
 
             {!registrationEnabled && (
                 <p className="flex items-start gap-2.5 rounded-lg bg-warn-soft px-4 py-3 text-lamp">
@@ -470,21 +463,23 @@ function InvitesContent() {
                     return (
                         <div className="flex items-center gap-3">
                             <div className="min-w-0 flex-1">
-                                <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                                <div className="flex items-center gap-2.5">
                                     <p className="min-w-0 truncate font-bold">
                                         {invite.name}
                                     </p>
-                                    <StatusChip status={invite.status} />
+                                    {invite.status !== 'active' && (
+                                        <StatusLabel status={invite.status} />
+                                    )}
                                 </div>
-                                <p className="mt-0.5 truncate text-[13px] text-muted-foreground">
-                                    <span className="font-mono">
-                                        {invite.code}
-                                    </span>{' '}
-                                    · {invite.uses}
+                                <p className="truncate font-mono text-[13px] text-muted-foreground">
+                                    {invite.code}
+                                </p>
+                                <p className="flex flex-wrap items-center gap-x-1.5 text-[13px] text-muted-foreground">
+                                    {invite.uses}
                                     {invite.maxUses === null
                                         ? ' used'
                                         : ` of ${invite.maxUses} used`}{' '}
-                                    ·{' '}
+                                    ·
                                     <ExpiryLabel
                                         expiresAt={invite.expiresAt}
                                         className="text-[13px]"

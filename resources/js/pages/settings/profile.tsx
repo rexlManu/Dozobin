@@ -33,7 +33,7 @@ function ProfileContent() {
 
     return (
         <SettingsCard title="Profile">
-            <div className="flex flex-col gap-6">
+            <div className="grid gap-5">
                 <div className="flex items-center gap-4">
                     <Avatar className="size-16">
                         <AvatarImage src={account.avatarSrc} alt="" />
@@ -86,7 +86,7 @@ function ProfileContent() {
                 </div>
 
                 <div className="grid gap-4 sm:grid-cols-2">
-                    <div className="flex flex-col gap-2">
+                    <div className="grid gap-2">
                         <Label htmlFor="profile-name">Name</Label>
                         <Input
                             id="profile-name"
@@ -94,7 +94,7 @@ function ProfileContent() {
                             onChange={(event) => setName(event.target.value)}
                         />
                     </div>
-                    <div className="flex flex-col gap-2">
+                    <div className="grid gap-2">
                         <Label htmlFor="profile-email">Email</Label>
                         <Input
                             id="profile-email"
@@ -124,7 +124,10 @@ function ProfileContent() {
                         Save profile
                     </Button>
                     {saved && (
-                        <span className="flex items-center gap-1.5 font-bold text-mint">
+                        <span
+                            role="status"
+                            className="flex items-center gap-1.5 text-[14px] font-bold text-mint"
+                        >
                             <CheckCircle weight="fill" className="size-4" />
                             Saved
                         </span>

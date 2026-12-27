@@ -15,28 +15,6 @@ const SECTIONS = [
     { to: '/settings/sharex', label: 'ShareX' },
 ];
 
-/** Bold heading with an optional short explanation, used at the top of a settings card. */
-export function SettingsPageHead({
-    title,
-    description,
-    className,
-}: {
-    title: string;
-    description?: string;
-    className?: string;
-}) {
-    return (
-        <header className={className}>
-            <h2 className="text-[18px] leading-tight font-bold">{title}</h2>
-            {description && (
-                <p className="mt-1 max-w-[62ch] text-[14px] text-muted-foreground">
-                    {description}
-                </p>
-            )}
-        </header>
-    );
-}
-
 /**
  * One settings card: a bold title, an optional explanation and the
  * controls below. `danger` tints the card for destructive actions.

@@ -1,5 +1,5 @@
 import { usePage } from '@inertiajs/react';
-import { AdminCard, AdminLayout } from '@/components/admin-layout';
+import { AdminLayout, AdminPanel } from '@/components/admin-layout';
 import {
     AdminSettingsField,
     AdminSettingsLayout,
@@ -19,7 +19,7 @@ function AccessContent() {
 
     return (
         <>
-            <AdminCard className="grid gap-7">
+            <AdminPanel>
                 <AdminSettingsSwitch
                     id="guest-sharing"
                     label="Guests may create shares"
@@ -32,6 +32,7 @@ function AccessContent() {
 
                 <AdminSettingsField label="Member registration">
                     <RadioGroup
+                        aria-label="Member registration"
                         value={draft.registration}
                         onValueChange={(value) =>
                             setDraft({
@@ -39,7 +40,7 @@ function AccessContent() {
                                     value as AdminConfig['registration'],
                             })
                         }
-                        className="grid gap-2 sm:grid-cols-3"
+                        className="gap-1.5"
                     >
                         {(
                             [
@@ -59,18 +60,16 @@ function AccessContent() {
                             <label
                                 key={value}
                                 htmlFor={`reg-${value}`}
-                                className="flex cursor-pointer gap-3 rounded-lg border border-border bg-sunken px-4 py-3 transition-colors hover:border-border-strong has-data-[state=checked]:border-lavender"
+                                className="flex cursor-pointer items-start gap-3 rounded-md border border-border px-3.5 py-2.5 transition-colors hover:border-border-strong has-data-[state=checked]:border-lavender/60 has-data-[state=checked]:bg-lavender-soft"
                             >
                                 <RadioGroupItem
                                     id={`reg-${value}`}
                                     value={value}
-                                    className="mt-0.5"
+                                    className="mt-1"
                                 />
-                                <span>
-                                    <span className="block font-bold">
-                                        {label}
-                                    </span>
-                                    <span className="block text-[13px] text-muted-foreground">
+                                <span className="flex flex-wrap items-baseline gap-x-2.5">
+                                    <span className="font-bold">{label}</span>
+                                    <span className="text-[13px] text-muted-foreground">
                                         {hint}
                                     </span>
                                 </span>
@@ -78,7 +77,7 @@ function AccessContent() {
                         ))}
                     </RadioGroup>
                     {draft.registration === 'invite' && (
-                        <p className="text-[14px] text-muted-foreground">
+                        <p className="text-[13px] text-muted-foreground">
                             {persistedRegistration === 'invite' ? (
                                 <>
                                     Create and revoke codes under{' '}
@@ -96,7 +95,7 @@ function AccessContent() {
                         </p>
                     )}
                 </AdminSettingsField>
-            </AdminCard>
+            </AdminPanel>
         </>
     );
 }

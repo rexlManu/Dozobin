@@ -1,35 +1,8 @@
-import { FileDashed, Play } from '@phosphor-icons/react';
 import { useEffect, useState } from 'react';
 import { FileGlyph } from '@/components/file-glyph';
-import { previewKind } from '@/lib/detect';
-import { formatBytes } from '@/lib/format';
+import type { PreviewKind } from '@/lib/detect';
+import { fileExtension } from '@/lib/format';
 import type { FileShare } from '@/lib/types';
-
-function Frame({
-    children,
-    className = '',
-}: {
-    children: React.ReactNode;
-    className?: string;
-}) {
-    return (
-        <div
-            className={`overflow-hidden rounded-xl border border-border bg-sunken ${className}`}
-        >
-            {children}
-        </div>
-    );
-}
-
-/** Shown when a seeded sample has no bytes behind it. */
-function NoBytesNote() {
-    return (
-        <p className="bg-card px-5 py-3 text-[13px] text-muted-foreground">
-            This is a seeded sample, so there is no file behind it. Drop a real
-            file into the workspace to see this preview with actual content.
-        </p>
-    );
-}
 
 function TextPreview({ src }: { src: string }) {
     const [text, setText] = useState<string | null>(null);
@@ -49,118 +22,99 @@ function TextPreview({ src }: { src: string }) {
 
     if (failed) {
         return (
-            <div className="px-5 py-6 text-[14px] text-muted-foreground">
+            <div className="p-5 text-muted-foreground">
                 Could not read the file.
             </div>
         );
     }
 
     return (
-        <pre className="max-h-[32rem] scrollbar-slim overflow-auto px-5 py-4 font-mono text-[13px] leading-[1.65] whitespace-pre-wrap">
+        <pre className="max-h-[55dvh] scrollbar-slim overflow-auto px-5 py-4 font-mono text-[14px] leading-6 whitespace-pre-wrap lg:max-h-[calc(100dvh-13rem)]">
             {text ?? 'Reading…'}
         </pre>
     );
 }
 
-export function FilePreview({ share }: { share: FileShare }) {
-    const src = share.objectUrl ?? share.demoSrc;
-    const kind = previewKind(share.mime, share.filename);
-    const real = Boolean(share.objectUrl);
-
+/**
+ * What the browser can show of a file. It brings no panel of its own: the share
+ * page puts tall previews in a stage, and audio or "no preview" in a compact
+ * panel together with the facts.
+ */
+export function FilePreview({
+    share,
+    src,
+    kind,
+}: {
+    share: FileShare;
+    src: string | undefined;
+    kind: PreviewKind;
+}) {
     if (!src || kind === 'none') {
+        const extension = fileExtension(share.filename).toUpperCase();
+
         return (
-            <Frame className="flex flex-col items-center justify-center px-6 py-16 text-center">
-                <FileDashed weight="thin" className="size-14 text-lavender" />
-                <p className="mt-4 text-[16px] font-bold">
-                    No preview for this format
-                </p>
-                <p className="mt-1.5 max-w-[38ch] text-[14px] text-muted-foreground">
-                    Browsers cannot render{' '}
-                    {share.filename.split('.').pop()?.toUpperCase() ?? 'this'}{' '}
-                    files, so downloading is the way in.
-                </p>
-                <p className="mt-4 inline-flex items-center gap-2 rounded-md bg-card px-3 py-1.5 text-[13px] font-bold text-muted-foreground">
+            <div className="flex items-center gap-4">
+                <span className="grid size-12 shrink-0 place-items-center rounded-md bg-sunken text-muted-foreground">
                     <FileGlyph
                         mime={share.mime}
                         filename={share.filename}
-                        className="size-3.5"
+                        className="size-6"
                     />
-                    {formatBytes(share.size)}
-                </p>
-            </Frame>
+                </span>
+                <div>
+                    <p className="font-bold">No preview for this format</p>
+                    <p className="text-[14px] text-muted-foreground">
+                        Browsers cannot show {extension || 'these'} files.
+                        Download it to open it.
+                    </p>
+                </div>
+            </div>
         );
     }
 
     if (kind === 'image') {
         return (
-            <Frame>
+            <div className="grid min-h-48 place-items-center lg:min-h-96">
+                {/* The checkerboard shows through transparent images only. */}
                 <img
                     src={src}
                     alt={share.filename}
-                    className="max-h-[34rem] w-full bg-[repeating-conic-gradient(#1d1736_0%_25%,transparent_0%_50%)] bg-[length:18px_18px] object-contain"
+                    className="max-h-[55dvh] max-w-full bg-[repeating-conic-gradient(var(--accent)_0%_25%,var(--sunken)_0%_50%)] bg-[length:18px_18px] lg:max-h-[calc(100dvh-13rem)]"
                 />
-            </Frame>
+            </div>
         );
     }
 
     if (kind === 'video') {
-        if (!real) {
-            return (
-                <Frame>
-                    <div className="relative">
-                        <img
-                            src={src}
-                            alt=""
-                            className="aspect-video w-full object-cover opacity-70"
-                        />
-                        <div className="absolute inset-0 grid place-items-center">
-                            <span className="flex size-14 items-center justify-center rounded-full bg-foreground text-night">
-                                <Play weight="fill" className="size-5" />
-                            </span>
-                        </div>
-                    </div>
-                    <NoBytesNote />
-                </Frame>
-            );
-        }
-
         return (
-            <Frame>
-                <video
-                    src={src}
-                    controls
-                    className="max-h-[34rem] w-full bg-black"
-                />
-            </Frame>
+            <video
+                src={src}
+                controls
+                className="max-h-[55dvh] w-full bg-black lg:max-h-[calc(100dvh-13rem)]"
+            />
         );
     }
 
     if (kind === 'audio') {
+        // Chrome only has a white player, so it is inverted for the dark panel.
         return (
-            <Frame className="px-4 py-5 sm:px-6 sm:py-6">
-                <p className="mb-3 text-[13px] text-muted-foreground">
-                    {share.filename}
-                </p>
-                <audio src={src} controls className="w-full" />
-            </Frame>
+            <audio
+                src={src}
+                controls
+                className="w-full [&::-webkit-media-controls-enclosure]:invert-[0.88]"
+            />
         );
     }
 
     if (kind === 'pdf') {
         return (
-            <Frame>
-                <iframe
-                    src={src}
-                    title={share.filename}
-                    className="h-[34rem] w-full bg-background"
-                />
-            </Frame>
+            <iframe
+                src={src}
+                title={share.filename}
+                className="block h-[55dvh] min-h-80 w-full lg:h-[calc(100dvh-13rem)]"
+            />
         );
     }
 
-    return (
-        <Frame>
-            <TextPreview src={src} />
-        </Frame>
-    );
+    return <TextPreview src={src} />;
 }

@@ -17,7 +17,7 @@ import {
 import type { SortingState } from '@tanstack/react-table';
 import { useCallback, useMemo, useState } from 'react';
 import { toast } from 'sonner';
-import { AdminLayout, AdminPageHead, Tag } from '@/components/admin-layout';
+import { AdminLayout, Tag } from '@/components/admin-layout';
 import { AppProviders } from '@/components/app-providers';
 import { useConfirm } from '@/components/confirm-dialog';
 import { DataTable } from '@/components/data-table';
@@ -46,7 +46,7 @@ import {
 } from '@/components/ui/tooltip';
 import { useNow } from '@/hooks/use-now';
 import { requestJson } from '@/lib/api';
-import { formatBytes, relativeTime } from '@/lib/format';
+import { formatBytes, isExpiringSoon, relativeTime } from '@/lib/format';
 import { Link } from '@/lib/navigation';
 import {
     isTransferExpired,
@@ -54,6 +54,7 @@ import {
     transferExpiresAt,
 } from '@/lib/transfer-state';
 import type { TransferSession } from '@/lib/types';
+import { cn } from '@/lib/utils';
 import type { SharedPageProps } from '@/types';
 
 type Only = 'all' | 'running' | 'past';
@@ -62,16 +63,83 @@ function sessionSize(session: TransferSession): number {
     return session.items.reduce((sum, item) => sum + item.size, 0);
 }
 
-function StateChip({ live, mine }: { live: boolean; mine: boolean }) {
+/** Running is the normal case and stays quiet; an ended session gets a tag. */
+function StateLabel({ live, mine }: { live: boolean; mine: boolean }) {
     if (!live) {
         return <Tag tone="muted">Ended</Tag>;
     }
 
     return (
-        <span className="inline-flex flex-wrap items-center gap-1.5">
-            <Tag tone="mint">Running</Tag>
+        <span className="inline-flex flex-wrap items-center gap-2 text-[13px] text-muted-foreground">
+            Running
             {mine && <Tag tone="lavender">This device</Tag>}
         </span>
+    );
+}
+
+/** The time left before a session ends on its own, in lamplight once it is close. */
+function TimeLeft({ target, now }: { target: number; now: number }) {
+    return (
+        <Countdown
+            target={target}
+            className={cn(
+                'text-[13px]',
+                isExpiringSoon(target, now)
+                    ? 'text-lamp'
+                    : 'text-muted-foreground',
+            )}
+        />
+    );
+}
+
+function SessionMenu({
+    session,
+    live,
+    mine,
+    onEnd,
+    onDelete,
+}: {
+    session: TransferSession;
+    live: boolean;
+    /** This browser is in the session, so there is a page to open. */
+    mine: boolean;
+    onEnd: (session: TransferSession) => Promise<void>;
+    onDelete: (codes: string[]) => Promise<void>;
+}) {
+    return (
+        <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+                <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    className="shrink-0"
+                    aria-label={`Actions for ${session.code}`}
+                >
+                    <DotsThree weight="bold" />
+                </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-48">
+                {live && mine && (
+                    <DropdownMenuItem asChild>
+                        <Link to={`/transfer/${session.code}`}>
+                            Open session
+                        </Link>
+                    </DropdownMenuItem>
+                )}
+                {live && (
+                    <DropdownMenuItem onSelect={() => void onEnd(session)}>
+                        End session
+                    </DropdownMenuItem>
+                )}
+                {live && <DropdownMenuSeparator />}
+                <DropdownMenuItem
+                    variant="destructive"
+                    onSelect={() => void onDelete([session.code])}
+                >
+                    <Trash /> Delete session
+                </DropdownMenuItem>
+            </DropdownMenuContent>
+        </DropdownMenu>
     );
 }
 
@@ -228,7 +296,7 @@ function AdminTransfersRoute({
                 id: 'state',
                 header: 'State',
                 cell: ({ row }) => (
-                    <StateChip
+                    <StateLabel
                         live={!isTransferExpired(row.original, windowMs, now)}
                         mine={row.original.code === liveCode}
                     />
@@ -313,9 +381,9 @@ function AdminTransfersRoute({
                         }
 
                         return (
-                            <Countdown
+                            <TimeLeft
                                 target={transferExpiresAt(session, windowMs)}
-                                className="text-[14px] text-lamp"
+                                now={now}
                             />
                         );
                     },
@@ -331,49 +399,13 @@ function AdminTransfersRoute({
 
                     return (
                         <div className="flex justify-end">
-                            <DropdownMenu>
-                                <DropdownMenuTrigger asChild>
-                                    <Button
-                                        variant="ghost"
-                                        size="icon-sm"
-                                        aria-label={`Actions for ${session.code}`}
-                                    >
-                                        <DotsThree weight="bold" />
-                                    </Button>
-                                </DropdownMenuTrigger>
-                                <DropdownMenuContent
-                                    align="end"
-                                    className="w-48"
-                                >
-                                    {live && session.code === liveCode && (
-                                        <DropdownMenuItem asChild>
-                                            <Link
-                                                to={`/transfer/${session.code}`}
-                                            >
-                                                Open session
-                                            </Link>
-                                        </DropdownMenuItem>
-                                    )}
-                                    {live && (
-                                        <DropdownMenuItem
-                                            onSelect={() =>
-                                                void endOne(session)
-                                            }
-                                        >
-                                            End session
-                                        </DropdownMenuItem>
-                                    )}
-                                    {live && <DropdownMenuSeparator />}
-                                    <DropdownMenuItem
-                                        variant="destructive"
-                                        onSelect={() =>
-                                            void deleteSelected([session.code])
-                                        }
-                                    >
-                                        <Trash /> Delete session
-                                    </DropdownMenuItem>
-                                </DropdownMenuContent>
-                            </DropdownMenu>
+                            <SessionMenu
+                                session={session}
+                                live={live}
+                                mine={session.code === liveCode}
+                                onEnd={endOne}
+                                onDelete={deleteSelected}
+                            />
                         </div>
                     );
                 },
@@ -418,237 +450,187 @@ function AdminTransfersRoute({
 
     return (
         <>
-            <div className="flex flex-col gap-5">
-                <AdminPageHead
-                    title="Transfer sessions"
-                    description={
-                        <>
-                            {running === 0
-                                ? 'Nothing is running right now.'
-                                : `${running} running.`}{' '}
-                            Each ends after{' '}
-                            {Math.round(windowMs / (60 * 60 * 1000))} h without
-                            activity, set in{' '}
-                            <Link
-                                to="/admin/settings/transfer"
-                                className="font-bold text-foreground hover:underline"
-                            >
-                                Settings
-                            </Link>
-                            .{' '}
-                            <Tooltip>
-                                <TooltipTrigger asChild>
-                                    <button
-                                        type="button"
-                                        aria-label="Why there are no account names here"
-                                        className="inline-flex translate-y-0.5 text-muted-foreground transition-colors hover:text-foreground"
-                                    >
-                                        <Info className="size-4" />
-                                    </button>
-                                </TooltipTrigger>
-                                <TooltipContent className="max-w-[38ch]">
-                                    A Transfer Session needs no account, so
-                                    there is nobody to name. Devices only have a
-                                    label.
-                                </TooltipContent>
-                            </Tooltip>
-                        </>
-                    }
-                />
+            <h2 className="sr-only">Transfer sessions</h2>
+            <p className="text-[14px] text-muted-foreground">
+                {running === 0
+                    ? 'Nothing is running right now.'
+                    : `${running} running.`}{' '}
+                Each ends after {Math.round(windowMs / (60 * 60 * 1000))} h
+                without activity, set in{' '}
+                <Link
+                    to="/admin/settings/transfer"
+                    className="font-bold text-foreground hover:underline"
+                >
+                    Settings
+                </Link>
+                .{' '}
+                <Tooltip>
+                    <TooltipTrigger asChild>
+                        <button
+                            type="button"
+                            aria-label="Why there are no account names here"
+                            className="inline-flex translate-y-0.5 text-muted-foreground transition-colors hover:text-foreground"
+                        >
+                            <Info className="size-4" />
+                        </button>
+                    </TooltipTrigger>
+                    <TooltipContent className="max-w-[38ch]">
+                        A Transfer Session needs no account, so there is nobody
+                        to name. Devices only have a label.
+                    </TooltipContent>
+                </Tooltip>
+            </p>
 
-                <DataTable
-                    table={table}
-                    unit="session"
-                    card={(row) => {
-                        const session = row.original;
-                        const running = !isTransferExpired(
-                            session,
-                            windowMs,
-                            now,
-                        );
+            <DataTable
+                table={table}
+                unit="session"
+                card={(row) => {
+                    const session = row.original;
+                    const running = !isTransferExpired(session, windowMs, now);
 
-                        return (
-                            <div className="flex items-start gap-3">
-                                <Checkbox
-                                    aria-label={`Select session ${session.code}`}
-                                    className="mt-1 shrink-0"
-                                    checked={row.getIsSelected()}
-                                    onCheckedChange={(v) =>
-                                        row.toggleSelected(v === true)
-                                    }
-                                />
-                                <div className="min-w-0 flex-1">
-                                    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-                                        {running &&
-                                        session.code === liveCode ? (
-                                            <Link
-                                                to={`/transfer/${session.code}`}
-                                                className="font-mono text-[15px]"
-                                            >
-                                                {session.code}
-                                            </Link>
-                                        ) : (
-                                            <span className="font-mono text-[15px]">
-                                                {session.code}
-                                            </span>
-                                        )}
-                                        <StateChip
+                    return (
+                        <div className="flex items-start gap-3">
+                            <Checkbox
+                                aria-label={`Select session ${session.code}`}
+                                className="mt-0.5 shrink-0"
+                                checked={row.getIsSelected()}
+                                onCheckedChange={(v) =>
+                                    row.toggleSelected(v === true)
+                                }
+                            />
+                            <div className="min-w-0 flex-1">
+                                <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                                    {running && session.code === liveCode ? (
+                                        <Link
+                                            to={`/transfer/${session.code}`}
+                                            className="font-mono text-[15px]"
+                                        >
+                                            {session.code}
+                                        </Link>
+                                    ) : (
+                                        <span className="font-mono text-[15px]">
+                                            {session.code}
+                                        </span>
+                                    )}
+                                    {(!running ||
+                                        session.code === liveCode) && (
+                                        <StateLabel
                                             live={running}
                                             mine={session.code === liveCode}
                                         />
-                                    </div>
-                                    <p className="mt-1 truncate text-[13px] text-muted-foreground">
-                                        {session.participants.length}{' '}
-                                        {session.participants.length === 1
-                                            ? 'device'
-                                            : 'devices'}{' '}
-                                        ·{' '}
-                                        {running ? (
-                                            <>
-                                                {session.items.length} items ·{' '}
-                                                {formatBytes(
-                                                    sessionSize(session),
-                                                )}{' '}
-                                                ·{' '}
-                                                <Countdown
-                                                    target={transferExpiresAt(
-                                                        session,
-                                                        windowMs,
-                                                    )}
-                                                    className="text-[13px] text-lamp"
-                                                />
-                                            </>
-                                        ) : (
-                                            <>
-                                                ended{' '}
-                                                {relativeTime(
-                                                    session.lastActivityAt,
-                                                    now,
-                                                )}
-                                            </>
-                                        )}
-                                    </p>
+                                    )}
                                 </div>
-                                <DropdownMenu>
-                                    <DropdownMenuTrigger asChild>
-                                        <Button
-                                            variant="ghost"
-                                            size="icon-sm"
-                                            className="shrink-0"
-                                            aria-label={`Actions for ${session.code}`}
-                                        >
-                                            <DotsThree weight="bold" />
-                                        </Button>
-                                    </DropdownMenuTrigger>
-                                    <DropdownMenuContent
-                                        align="end"
-                                        className="w-48"
-                                    >
-                                        {running &&
-                                            session.code === liveCode && (
-                                                <DropdownMenuItem asChild>
-                                                    <Link
-                                                        to={`/transfer/${session.code}`}
-                                                    >
-                                                        Open session
-                                                    </Link>
-                                                </DropdownMenuItem>
+                                <p className="truncate text-[13px] text-muted-foreground">
+                                    {session.participants.length}{' '}
+                                    {session.participants.length === 1
+                                        ? 'device'
+                                        : 'devices'}{' '}
+                                    ·{' '}
+                                    {running ? (
+                                        <>
+                                            {session.items.length}{' '}
+                                            {session.items.length === 1
+                                                ? 'item'
+                                                : 'items'}{' '}
+                                            ·{' '}
+                                            {formatBytes(sessionSize(session))}{' '}
+                                            ·{' '}
+                                            <TimeLeft
+                                                target={transferExpiresAt(
+                                                    session,
+                                                    windowMs,
+                                                )}
+                                                now={now}
+                                            />
+                                        </>
+                                    ) : (
+                                        <>
+                                            ended{' '}
+                                            {relativeTime(
+                                                session.lastActivityAt,
+                                                now,
                                             )}
-                                        {running && (
-                                            <DropdownMenuItem
-                                                onSelect={() =>
-                                                    void endOne(session)
-                                                }
-                                            >
-                                                End session
-                                            </DropdownMenuItem>
-                                        )}
-                                        {running && <DropdownMenuSeparator />}
-                                        <DropdownMenuItem
-                                            variant="destructive"
-                                            onSelect={() =>
-                                                void deleteSelected([
-                                                    session.code,
-                                                ])
-                                            }
-                                        >
-                                            <Trash /> Delete session
-                                        </DropdownMenuItem>
-                                    </DropdownMenuContent>
-                                </DropdownMenu>
+                                        </>
+                                    )}
+                                </p>
                             </div>
-                        );
-                    }}
-                    toolbar={
-                        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-                            <div className="relative min-w-0 flex-1">
-                                <MagnifyingGlass className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-                                <Input
-                                    value={query}
-                                    onChange={(e) => setQuery(e.target.value)}
-                                    placeholder="Search codes and devices"
-                                    aria-label="Search sessions"
-                                    className="pl-9"
-                                />
-                                {query && (
-                                    <Button
-                                        variant="ghost"
-                                        size="icon-sm"
-                                        aria-label="Clear search"
-                                        className="absolute top-1/2 right-1 -translate-y-1/2"
-                                        onClick={() => setQuery('')}
-                                    >
-                                        <X />
-                                    </Button>
-                                )}
-                            </div>
-                            <Select
-                                value={only}
-                                onValueChange={(v) => setOnly(v as Only)}
-                            >
-                                <SelectTrigger
-                                    aria-label="Filter sessions"
-                                    className="w-[10.5rem] max-sm:w-full"
-                                >
-                                    <SelectValue />
-                                </SelectTrigger>
-                                <SelectContent position="popper">
-                                    <SelectItem value="all">
-                                        All sessions
-                                    </SelectItem>
-                                    <SelectItem value="running">
-                                        Running
-                                    </SelectItem>
-                                    <SelectItem value="past">Ended</SelectItem>
-                                </SelectContent>
-                            </Select>
+                            <SessionMenu
+                                session={session}
+                                live={running}
+                                mine={session.code === liveCode}
+                                onEnd={endOne}
+                                onDelete={deleteSelected}
+                            />
                         </div>
-                    }
-                    selectionBar={
-                        <Button
-                            variant="destructive"
-                            size="sm"
-                            onClick={() => void deleteSelected(selectedCodes)}
+                    );
+                }}
+                toolbar={
+                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+                        <div className="relative min-w-0 flex-1">
+                            <MagnifyingGlass className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+                            <Input
+                                value={query}
+                                onChange={(e) => setQuery(e.target.value)}
+                                placeholder="Search codes and devices"
+                                aria-label="Search sessions"
+                                className="pl-9"
+                            />
+                            {query && (
+                                <Button
+                                    variant="ghost"
+                                    size="icon-sm"
+                                    aria-label="Clear search"
+                                    className="absolute top-1/2 right-1 -translate-y-1/2"
+                                    onClick={() => setQuery('')}
+                                >
+                                    <X />
+                                </Button>
+                            )}
+                        </div>
+                        <Select
+                            value={only}
+                            onValueChange={(v) => setOnly(v as Only)}
                         >
-                            <Trash /> Delete selected
-                        </Button>
-                    }
-                    empty={
-                        <>
-                            <p className="text-[17px] font-bold">
-                                {only === 'running'
-                                    ? 'Nothing is running'
-                                    : 'No sessions match that'}
-                            </p>
-                            <p className="text-muted-foreground">
-                                {only === 'running'
-                                    ? 'A session shows up here as soon as a device opens one.'
-                                    : 'Try a shorter search, or show all sessions.'}
-                            </p>
-                        </>
-                    }
-                />
-            </div>
+                            <SelectTrigger
+                                aria-label="Filter sessions"
+                                className="w-[10.5rem] max-sm:w-full"
+                            >
+                                <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent position="popper">
+                                <SelectItem value="all">
+                                    All sessions
+                                </SelectItem>
+                                <SelectItem value="running">Running</SelectItem>
+                                <SelectItem value="past">Ended</SelectItem>
+                            </SelectContent>
+                        </Select>
+                    </div>
+                }
+                selectionBar={
+                    <Button
+                        variant="destructive"
+                        size="sm"
+                        onClick={() => void deleteSelected(selectedCodes)}
+                    >
+                        <Trash /> Delete selected
+                    </Button>
+                }
+                empty={
+                    <>
+                        <p className="text-[17px] font-bold">
+                            {only === 'running'
+                                ? 'Nothing is running'
+                                : 'No sessions match that'}
+                        </p>
+                        <p className="text-muted-foreground">
+                            {only === 'running'
+                                ? 'A session shows up here as soon as a device opens one.'
+                                : 'Try a shorter search, or show all sessions.'}
+                        </p>
+                    </>
+                }
+            />
             {dialog}
         </>
     );

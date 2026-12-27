@@ -319,41 +319,46 @@
   button *harder* to hit than before. So width only expands for a control that
   is the only child of its container, where there is provably nothing to steal
   from. Packed clusters keep their real width and gain the height instead.
+
+  It lives in the components layer so that `absolute` on a small button (a
+  dialog's close, a field's clear) still wins over `relative` here.
 */
-@media (pointer: coarse) {
-    :is(
-        [data-size='icon-sm'],
-        [data-size='icon-xs'],
-        [data-size='sm'],
-        [data-size='xs'],
-        [data-slot='checkbox']
-    ) {
-        position: relative;
-    }
-
-    :is(
-        [data-size='icon-sm'],
-        [data-size='icon-xs'],
-        [data-size='sm'],
-        [data-size='xs'],
-        [data-slot='checkbox']
-    )::after {
-        content: '';
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        translate: -50% -50%;
-        width: 100%;
-        height: 100%;
-        min-height: 44px;
-    }
-
-    :is(
+@layer components {
+    @media (pointer: coarse) {
+        :is(
             [data-size='icon-sm'],
             [data-size='icon-xs'],
+            [data-size='sm'],
+            [data-size='xs'],
             [data-slot='checkbox']
-        ):only-child::after {
-        min-width: 44px;
+        ) {
+            position: relative;
+        }
+
+        :is(
+            [data-size='icon-sm'],
+            [data-size='icon-xs'],
+            [data-size='sm'],
+            [data-size='xs'],
+            [data-slot='checkbox']
+        )::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            translate: -50% -50%;
+            width: 100%;
+            height: 100%;
+            min-height: 44px;
+        }
+
+        :is(
+                [data-size='icon-sm'],
+                [data-size='icon-xs'],
+                [data-slot='checkbox']
+            ):only-child::after {
+            min-width: 44px;
+        }
     }
 }
 

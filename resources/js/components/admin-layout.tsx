@@ -14,7 +14,7 @@ const NAV = [
     { to: '/admin/invites', match: '/admin/invites', label: 'Invites' },
     { to: '/admin/uploads', match: '/admin/uploads', label: 'Uploads' },
     // "Sessions" rather than "Transfer sessions", because Settings already has
-    // a tab by that name. The page's own heading says the full thing.
+    // a tab by that name. The page heading for screen readers says it in full.
     { to: '/admin/sessions', match: '/admin/sessions', label: 'Sessions' },
     { to: '/admin/reports', match: '/admin/reports', label: 'Reports' },
     {
@@ -78,46 +78,37 @@ export function Meter({ ratio, full }: { ratio: number; full: boolean }) {
     );
 }
 
-/** The bold heading at the top of each admin page, with an optional action on the right. */
-export function AdminPageHead({
+/**
+ * One panel with an optional title row. Everything inside is split by
+ * hairlines, so rows bring their own padding (`px-5`) and no border.
+ */
+export function AdminPanel({
     title,
-    description,
+    count,
     action,
-}: {
-    title: ReactNode;
-    description?: ReactNode;
-    action?: ReactNode;
-}) {
-    return (
-        <header className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
-            <div className="min-w-0">
-                <h2 className="text-[18px] font-bold">{title}</h2>
-                {description && (
-                    <p className="mt-0.5 max-w-[62ch] text-[14px] text-muted-foreground">
-                        {description}
-                    </p>
-                )}
-            </div>
-            {action}
-        </header>
-    );
-}
-
-/** The panel that holds a form or a block of facts. */
-export function AdminCard({
-    className,
     children,
 }: {
-    className?: string;
+    title?: ReactNode;
+    /** Shown muted behind the title, for a panel that lists things. */
+    count?: number;
+    action?: ReactNode;
     children: ReactNode;
 }) {
     return (
-        <section
-            className={cn(
-                'rounded-xl border border-border bg-card p-5 sm:p-6',
-                className,
+        <section className="min-w-0 divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
+            {title && (
+                <div className="flex min-h-13 flex-wrap items-center justify-between gap-x-4 gap-y-2 px-5 py-2.5">
+                    <h3 className="text-[17px] font-bold">
+                        {title}
+                        {count !== undefined && (
+                            <span className="ml-1.5 text-muted-foreground tabular-nums">
+                                {count}
+                            </span>
+                        )}
+                    </h3>
+                    {action}
+                </div>
             )}
-        >
             {children}
         </section>
     );

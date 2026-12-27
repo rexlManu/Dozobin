@@ -10,7 +10,7 @@ import { ShareOptions } from '@/components/share-options';
 import { Button } from '@/components/ui/button';
 import { UploadQueue } from '@/components/upload-queue';
 import { useUploadQueue } from '@/hooks/use-upload-queue';
-import { LANGUAGES, resolvePaste } from '@/lib/detect';
+import { resolvePaste } from '@/lib/detect';
 import { formatBytes } from '@/lib/format';
 import { Link } from '@/lib/navigation';
 import type { Account, ExpirationKey, PasteType } from '@/lib/types';

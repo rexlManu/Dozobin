@@ -2,6 +2,7 @@ import { router, usePage } from '@inertiajs/react';
 import { CheckCircle, WarningCircle } from '@phosphor-icons/react';
 import { useState } from 'react';
 import { toast } from 'sonner';
+import { Tag } from '@/components/admin-layout';
 import { AppProviders } from '@/components/app-providers';
 import { useConfirm } from '@/components/confirm-dialog';
 import { SettingsCard, SettingsLayout } from '@/components/settings-layout';
@@ -33,7 +34,7 @@ function SecurityContent() {
         <>
             <SettingsCard title="Change password">
                 <form
-                    className="flex flex-col gap-4"
+                    className="grid gap-5"
                     onSubmit={(event) => {
                         event.preventDefault();
 
@@ -91,7 +92,7 @@ function SecurityContent() {
                                 ['confirm', 'Repeat new'],
                             ] as const
                         ).map(([key, label]) => (
-                            <div key={key} className="flex flex-col gap-2">
+                            <div key={key} className="grid gap-2">
                                 <Label htmlFor={`password-${key}`}>
                                     {label}
                                 </Label>
@@ -139,7 +140,10 @@ function SecurityContent() {
                             Update password
                         </Button>
                         {passwordSaved && (
-                            <span className="flex items-center gap-1.5 font-bold text-mint">
+                            <span
+                                role="status"
+                                className="flex items-center gap-1.5 text-[14px] font-bold text-mint"
+                            >
                                 <CheckCircle weight="fill" className="size-4" />
                                 Updated
                             </span>
@@ -153,26 +157,24 @@ function SecurityContent() {
                 description="Browsers that are signed in to this account."
             >
                 {account.sessions.length === 0 ? (
-                    <p className="rounded-lg bg-sunken px-4 py-3 text-muted-foreground">
+                    <p className="text-[14px] text-muted-foreground">
                         No login sessions to show.
                     </p>
                 ) : (
-                    <ul className="grid gap-1.5">
+                    <ul className="divide-y divide-border border-t border-border">
                         {account.sessions.map((session) => (
                             <li
                                 key={session.id}
-                                className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg bg-sunken py-3 pr-3 pl-4"
+                                className="flex items-center gap-3 py-3 last:pb-0"
                             >
                                 <div className="min-w-0 flex-1">
                                     <p className="flex flex-wrap items-center gap-x-2 gap-y-1 font-bold">
                                         {session.device}
                                         {session.current && (
-                                            <span className="rounded-md bg-primary-soft px-2 py-0.5 text-[13px] font-bold text-primary">
-                                                This device
-                                            </span>
+                                            <Tag tone="mint">This device</Tag>
                                         )}
                                     </p>
-                                    <p className="mt-0.5 text-[14px] text-muted-foreground">
+                                    <p className="text-[13px] text-muted-foreground">
                                         {session.browser} · {session.location} ·{' '}
                                         {session.current
                                             ? 'active now'
@@ -182,35 +184,36 @@ function SecurityContent() {
                                               )}
                                     </p>
                                 </div>
-                                <Button
-                                    variant="ghost"
-                                    size="sm"
-                                    disabled={session.current}
-                                    onClick={async () => {
-                                        const ok = await confirm({
-                                            title: 'End this login session?',
-                                            description: (
-                                                <>
-                                                    <span className="text-foreground">
-                                                        {session.device}
-                                                    </span>{' '}
-                                                    will be signed out and has
-                                                    to sign in again.
-                                                </>
-                                            ),
-                                            confirmLabel: 'End session',
-                                        });
+                                {!session.current && (
+                                    <Button
+                                        variant="ghost"
+                                        size="sm"
+                                        onClick={async () => {
+                                            const ok = await confirm({
+                                                title: 'End this login session?',
+                                                description: (
+                                                    <>
+                                                        <span className="text-foreground">
+                                                            {session.device}
+                                                        </span>{' '}
+                                                        will be signed out and
+                                                        has to sign in again.
+                                                    </>
+                                                ),
+                                                confirmLabel: 'End session',
+                                            });
 
-                                        if (ok) {
-                                            router.delete(
-                                                `/profile/sessions/${session.id}`,
-                                                { preserveScroll: true },
-                                            );
-                                        }
-                                    }}
-                                >
-                                    End session
-                                </Button>
+                                            if (ok) {
+                                                router.delete(
+                                                    `/profile/sessions/${session.id}`,
+                                                    { preserveScroll: true },
+                                                );
+                                            }
+                                        }}
+                                    >
+                                        End session
+                                    </Button>
+                                )}
                             </li>
                         ))}
                     </ul>
@@ -224,7 +227,7 @@ function SecurityContent() {
             >
                 <div>
                     <Button
-                        variant="danger"
+                        variant="destructive"
                         onClick={async () => {
                             const ok = await confirm({
                                 title: 'Delete the account?',
